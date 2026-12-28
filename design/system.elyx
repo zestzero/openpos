@@ -1,0 +1,306 @@
+import "design/tokens/erp.elyx" as t
+import "design/components/erp.elyx" as ui
+import "design/blocks/catalog.elyx" as rows
+import "design/assets/icons/Barcode.svg" as bars
+
+@with-context(shell="products")
+file {}
+
+system = frame {
+  left: 0px,
+  top: 0px,
+  width: 1320px,
+  layout: {stack: {direction: .column, item-gap: 36px}},
+  fill: t.colors.background,
+  padding: 48px,
+  children: [heading, palette, typeScale, controls, states, table],
+
+  heading = frame {
+    width: 1224px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [name, scope],
+
+    name = text : ui.title {
+      contents: "OpenPOS Design System"
+    }
+
+    scope = text : ui.heading {
+      contents: "ERP   /   Product catalog",
+      fill[0].color: t.colors.muted
+    }
+  }
+
+  palette = frame {
+    layout: {stack: {item-gap: 16px}},
+    children: [ink, surface, line, lime, selection, success, warning, danger],
+
+    ink = frame {
+      width: 139px,
+      height: 96px,
+      layout: {stack: {align-items: .end}},
+      fill: t.colors.ink,
+      corner-radius: 16px,
+      padding: 14px,
+      children: label,
+
+      label = text : ui.body {
+        contents: "Ink",
+        font-style: "Medium",
+        fill[0].color: t.colors.surface
+      }
+    }
+
+    surface = frame {
+      width: 139px,
+      height: 96px,
+      layout: {stack: {align-items: .end}},
+      fill: t.colors.surface,
+      corner-radius: 16px,
+      padding: 14px,
+      children: label,
+
+      label = text : ui.body {
+        contents: "Surface",
+        font-style: "Medium"
+      }
+    }
+
+    line = frame {
+      width: 139px,
+      height: 96px,
+      layout: {stack: {align-items: .end}},
+      fill: t.colors.line,
+      corner-radius: 16px,
+      padding: 14px,
+      children: label,
+
+      label = text : ui.body {
+        contents: "Border",
+        font-style: "Medium"
+      }
+    }
+
+    lime = frame {
+      width: 139px,
+      height: 96px,
+      layout: {stack: {align-items: .end}},
+      fill: t.colors.lime,
+      corner-radius: 16px,
+      padding: 14px,
+      children: label,
+
+      label = text : ui.body {
+        contents: "Accent",
+        font-style: "Medium"
+      }
+    }
+
+    selection = frame {
+      width: 139px,
+      height: 96px,
+      layout: {stack: {align-items: .end}},
+      fill: t.colors.selection,
+      corner-radius: 16px,
+      padding: 14px,
+      children: label,
+
+      label = text : ui.body {
+        contents: "Selection",
+        font-style: "Medium"
+      }
+    }
+
+    success = frame {
+      width: 139px,
+      height: 96px,
+      layout: {stack: {align-items: .end}},
+      fill: t.colors.success,
+      corner-radius: 16px,
+      padding: 14px,
+      children: label,
+
+      label = text : ui.body {
+        contents: "Available",
+        font-style: "Medium",
+        fill[0].color: t.colors.surface
+      }
+    }
+
+    warning = frame {
+      width: 139px,
+      height: 96px,
+      layout: {stack: {align-items: .end}},
+      fill: t.colors.warning,
+      corner-radius: 16px,
+      padding: 14px,
+      children: label,
+
+      label = text : ui.body {
+        contents: "Low stock",
+        font-style: "Medium",
+        fill[0].color: t.colors.surface
+      }
+    }
+
+    danger = frame {
+      width: 139px,
+      height: 96px,
+      layout: {stack: {align-items: .end}},
+      fill: t.colors.danger,
+      corner-radius: 16px,
+      padding: 14px,
+      children: label,
+
+      label = text : ui.body {
+        contents: "Unavailable",
+        font-style: "Medium",
+        fill[0].color: t.colors.surface
+      }
+    }
+  }
+
+  typeScale = frame {
+    width: 1224px,
+    layout: {stack: {align-items: .center, item-gap: 60px}},
+    children: [name, title, heading, body, caption],
+
+    name = text : ui.heading {
+      width: 140px,
+      contents: "Inter"
+    }
+
+    title = text : ui.title {
+      contents: "Title 40"
+    }
+
+    heading = text : ui.heading {
+      contents: "Heading 18"
+    }
+
+    body = text : ui.body {
+      contents: "Body 16"
+    }
+
+    caption = text : ui.caption {
+      contents: "Caption 14"
+    }
+  }
+
+  controls = frame {
+    width: 1224px,
+    layout: {stack: {align-items: .center, item-gap: 20px}},
+    children: [name, primary, secondary, archive, field],
+
+    name = text : ui.heading {
+      width: 180px,
+      contents: "Controls  /  48 px"
+    }
+
+    primary = frame : ui.button {}
+
+    secondary = frame : ui.secondary {
+      glyph {
+        contents: bars
+      }
+
+      label {
+        contents: "Print barcodes"
+      }
+    }
+
+    archive = frame : rows.archive {}
+
+    field = frame : ui.selectField {}
+  }
+
+  states = frame {
+    width: 1224px,
+    layout: {stack: {align-items: .center, item-gap: 20px}},
+    children: [name, nav, current, off, on, normal, low, empty],
+
+    name = text : ui.heading {
+      width: 180px,
+      contents: "States"
+    }
+
+    nav = frame : ui.nav {}
+
+    current = frame : ui.current {}
+
+    off = frame : ui.checkbox {}
+
+    on = frame : ui.checked {}
+
+    normal = frame : ui.stock {}
+
+    low = frame : ui.low {}
+
+    empty = frame : ui.empty {}
+  }
+
+  table = frame {
+    layout: {stack: {direction: .column, item-gap: 16px}},
+    children: [heading, example],
+
+    heading = text : ui.heading {
+      contents: "Product and variant rows"
+    }
+
+    example = frame {
+      layout: {stack: {direction: .column}},
+      border: t.colors.line,
+      corner-radius: t.space.panel,
+      overflow: .clip,
+      children: [columns, parent, first, second],
+
+      columns = frame : rows.header {}
+
+      parent = frame : rows.productRow {
+        inventory {
+          state {
+            label {
+              contents: "39 in stock"
+            }
+          }
+        }
+      }
+
+      first = frame : rows.variantRow {}
+
+      second = frame : rows.selectedRow {
+        actions {
+          lower {
+            opacity: 0.3
+          }
+
+          raise {
+            opacity: 1
+          }
+        }
+
+        inventory {
+          @with-variant(ui.low)
+          state {}
+        }
+
+        price {
+          contents: "440.00"
+        }
+
+        barcode {
+          contents: "8851234500024"
+        }
+
+        sku {
+          contents: "MS-WB-500"
+        }
+
+        identity {
+          name {
+            contents: "500 g bag"
+          }
+        }
+      }
+    }
+  }
+}
