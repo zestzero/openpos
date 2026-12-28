@@ -1,0 +1,166 @@
+import "design/assets/coffee.svg" as coffeeArt
+import "design/assets/icons/ScanLine.svg" as scanSvg
+import "design/assets/tea.svg" as teaArt
+import "design/assets/icons/Search.svg" as searchSvg
+import "design/tokens/pos.elyx" as t
+import "design/components/pos.elyx" as ui
+
+export sale = frame {
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  height: 800px,
+  fill: t.palette.canvas,
+  overflow: .clip,
+  children: [
+    header,
+    title,
+    desc,
+    searchBox,
+    scan,
+    listLabel,
+    totalStrip,
+    coffee,
+    tea,
+    dock
+  ],
+
+  header = frame : ui.mast {
+    left: 20px,
+    top: 12px
+  }
+
+  title = text : ui.headline {
+    left: 20px,
+    top: 103px,
+    contents: "ขายสินค้า"
+  }
+
+  desc = text : ui.small {
+    left: 20px,
+    top: 148px,
+    contents: "ค้นหาหรือสแกนเพื่อเพิ่มสินค้า"
+  }
+
+  searchBox = frame {
+    left: 20px,
+    top: 194px,
+    width: 350px,
+    height: 56px,
+    layout: {stack: {align-items: .center, item-gap: 12px}},
+    fill: t.palette.paper,
+    border: t.palette.rule,
+    corner-radius: 28px,
+    padding: [0px, 17px],
+    children: [glyph, placeholder],
+
+    glyph = asset {
+      width: 21px,
+      height: 21px,
+      fill: t.palette.muted,
+      contents: searchSvg
+    }
+
+    placeholder = text : ui.small {
+      contents: "ชื่อสินค้าหรือบาร์โค้ด",
+      font-size: 18
+    }
+  }
+
+  scan = frame : ui.outline {
+    left: 20px,
+    top: 262px,
+    width: 350px,
+    height: 56px,
+    overrides: [insert(glyph, after = .nil)],
+
+    label {
+      contents: "สแกนบาร์โค้ด"
+    }
+
+    glyph = asset {
+      width: 22px,
+      height: 22px,
+      fill: t.palette.ink,
+      contents: scanSvg
+    }
+  }
+
+  listLabel = text : ui.body {
+    left: 20px,
+    top: 348px,
+    contents: "สินค้าทั้งหมด"
+  }
+
+  totalStrip = frame {
+    left: 20px,
+    top: 627px,
+    width: 350px,
+    height: 52px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: t.palette.softLime,
+    corner-radius: 14px,
+    padding: [0px, 14px],
+    children: [label, price],
+
+    label = text : ui.body {
+      contents: "ในตะกร้า 3 ชิ้น"
+    }
+
+    price = text : ui.money {}
+  }
+
+  coffee = frame : ui.productRow {
+    left: 20px,
+    top: 381px,
+
+    tile {
+      fill[0].image.ref: coffeeArt,
+      fill[0].image.sizing: .fill
+    }
+
+    price {
+      contents: "฿65.00"
+    }
+
+    detail {
+      contents: "ถุง 100 กรัม"
+    }
+
+    name {
+      contents: "กาแฟคั่วบด"
+    }
+  }
+
+  tea = frame : ui.productRow {
+    left: 20px,
+    top: 476px,
+
+    tile {
+      fill[0].image.ref: teaArt,
+      fill[0].image.sizing: .fill
+    }
+
+    price {
+      contents: "฿49.00"
+    }
+
+    detail {
+      contents: "กระปุก 50 กรัม"
+    }
+
+    name {
+      contents: "ชาเขียว"
+    }
+  }
+
+  dock = frame : ui.footer {
+    top: 698px,
+
+    action {
+      label {
+        contents: "ดูตะกร้า"
+      }
+    }
+  }
+}

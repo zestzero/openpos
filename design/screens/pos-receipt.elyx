@@ -1,0 +1,153 @@
+import "design/assets/icons/Check.svg" as checkSvg
+import "design/tokens/pos.elyx" as t
+import "design/components/pos.elyx" as ui
+
+export receipt = frame {
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  height: 800px,
+  fill: t.palette.canvas,
+  overflow: .clip,
+  children: [header, doneMark, title, desc, change, summary, printBtn, dock],
+
+  header = frame : ui.mast {
+    left: 20px,
+    top: 12px,
+
+    d {
+      fill[0].color: t.palette.ink
+    }
+
+    c {
+      fill[0].color: t.palette.ink
+    }
+
+    b {
+      fill[0].color: t.palette.ink
+    }
+
+    step {
+      contents: "ขั้นตอน 4 / 4"
+    }
+  }
+
+  doneMark = frame {
+    left: 20px,
+    top: 104px,
+    width: 44px,
+    height: 44px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: t.palette.softLime,
+    corner-radius: 22px,
+    children: glyph,
+
+    glyph = asset {
+      width: 23px,
+      height: 23px,
+      fill: t.palette.green,
+      contents: checkSvg
+    }
+  }
+
+  title = text : ui.headline {
+    left: 20px,
+    top: 159px,
+    contents: "ชำระเงินแล้ว"
+  }
+
+  desc = text : ui.small {
+    left: 20px,
+    top: 208px,
+    contents: "ใบเสร็จเลขที่ 0042 · ชำระด้วยเงินสด"
+  }
+
+  change = frame {
+    left: 20px,
+    top: 266px,
+    width: 350px,
+    height: 142px,
+    layout: {
+      stack: {direction: .column, justify-content: .center, item-gap: 4px}
+    },
+    fill: t.palette.lime,
+    corner-radius: 24px,
+    padding: [16px, 20px],
+    children: [label, amount],
+
+    label = text : ui.body {
+      contents: "เงินทอน",
+      font-size: 22,
+      font-style: "Bold"
+    }
+
+    amount = text : ui.money {
+      contents: "฿21.00",
+      font-size: 52
+    }
+  }
+
+  summary = frame {
+    left: 20px,
+    top: 432px,
+    width: 350px,
+    height: 106px,
+    layout: {stack: {direction: .column}},
+    children: [total, line, paid, lastLine],
+
+    total = frame {
+      width: 100%,
+      height: 52px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [label, amount],
+
+      label = text : ui.body {
+        contents: "ยอดขาย · 3 ชิ้น"
+      }
+
+      amount = text : ui.money {
+        font-size: 20
+      }
+    }
+
+    line = shape : ui.divider {}
+
+    paid = frame {
+      width: 100%,
+      height: 52px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [label, amount],
+
+      label = text : ui.body {
+        contents: "เงินสดที่ได้รับ"
+      }
+
+      amount = text : ui.money {
+        contents: "฿200.00",
+        font-size: 20
+      }
+    }
+
+    lastLine = shape : ui.divider {}
+  }
+
+  printBtn = frame : ui.outline {
+    left: 20px,
+    top: 622px,
+    width: 350px,
+
+    label {
+      contents: "พิมพ์ใบเสร็จ"
+    }
+  }
+
+  dock = frame : ui.footer {
+    top: 698px,
+
+    action {
+      label {
+        contents: "เริ่มขายใหม่"
+      }
+    }
+  }
+}

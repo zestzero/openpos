@@ -1,8 +1,11 @@
 package sales
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"image"
+	"image/png"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -143,4 +146,134 @@ func TestHandler(t *testing.T) {
 			t.Fatalf("expected 404 for missing order, got %d", empty.Code)
 		}
 	})
+}
+
+func TestTransferSlipAuthorizationAndRetention(t *testing.T) {
+	orderID := uuidPtr("11111111-1111-1111-1111-111111111111")
+	userID := "22222222-2222-2222-2222-222222222222"
+	otherID := "33333333-3333-3333-3333-333333333333"
+	reference := "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+	order := sqlc.Order{ID: orderID, UserID: uuidPtr(userID), ClientUuid: reference, TotalAmount: 1200}
+	var photo bytes.Buffer
+	if err := png.Encode(&photo, image.NewRGBA(image.Rect(0, 0, 2, 2))); err != nil {
+		t.Fatal(err)
+	}
+	queries := &fakeOrderStore{
+		ordersByID:         map[string]sqlc.Order{orderID.String(): order},
+		ordersByClientUUID: map[string]sqlc.Order{reference: order},
+		paymentByOrderID:   map[string]sqlc.Payment{},
+	}
+	handler := NewHandler(NewService(queries, newFakeInventory(nil))).Routes()
+	request := func(method, path, user, role string, body []byte) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(method, path, bytes.NewReader(body))
+		ctx := context.WithValue(req.Context(), auth.UserIDKey, user)
+		ctx = context.WithValue(ctx, auth.UserRoleKey, role)
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req.WithContext(ctx))
+		return rec
+	}
+	body, err := json.Marshal(paymentRequest{Method: "promptpay", TenderedAmount: 1200, TransferSlip: photo.Bytes()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	paymentPath := "/" + orderID.String() + "/payments"
+	if rec := request(http.MethodPost, paymentPath, otherID, "cashier", body); rec.Code != http.StatusForbidden {
+		t.Fatalf("other cashier attached slip: %d", rec.Code)
+	}
+	for range 2 {
+		rec := request(http.MethodPost, paymentPath, userID, "cashier", body)
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"has_transfer_slip":true`) {
+			t.Fatalf("payment response: %d %s", rec.Code, rec.Body)
+		}
+	}
+	if queries.createPaymentCalls != 1 {
+		t.Fatalf("payment written %d times", queries.createPaymentCalls)
+	}
+	for _, tc := range []struct {
+		user, role, key string
+		want            int
+	}{
+		{userID, "cashier", orderID.String(), http.StatusOK},
+		{otherID, "owner", reference, http.StatusOK},
+		{otherID, "cashier", orderID.String(), http.StatusForbidden},
+		{"", "", orderID.String(), http.StatusUnauthorized},
+		{userID, "cashier", otherID, http.StatusNotFound},
+	} {
+		t.Run(tc.role+"/"+tc.user+"/"+tc.key, func(t *testing.T) {
+			rec := request(http.MethodGet, "/"+tc.key+"/transfer-slip", tc.user, tc.role, nil)
+			if rec.Code != tc.want || rec.Header().Get("Cache-Control") != "private, no-store" {
+				t.Fatalf("got %d and cache policy %q, want %d and no-store", rec.Code, rec.Header().Get("Cache-Control"), tc.want)
+			}
+			if tc.want == http.StatusOK {
+				var response struct{ Data TransferSlip }
+				if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil || response.Data.ContentType != "image/png" || !bytes.Equal(response.Data.Photo, photo.Bytes()) {
+					t.Fatalf("unexpected saved photo: %+v %v", response.Data, err)
+				}
+			}
+		})
+	}
+}
+
+func TestTransferSlipValidation(t *testing.T) {
+	var photo bytes.Buffer
+	if err := png.Encode(&photo, image.NewRGBA(image.Rect(0, 0, 1, 1))); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, method string
+		photo        []byte
+	}{
+		{"empty", "promptpay", []byte{}},
+		{"unsupported", "promptpay", []byte("<svg></svg>")},
+		{"oversize", "promptpay", make([]byte, maxTransferSlipBytes+1)},
+		{"cash", "cash", photo.Bytes()},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := transferSlipContentType(tc.photo, tc.method); err != ErrInvalidTransferSlip {
+				t.Fatalf("expected invalid slip, got %v", err)
+			}
+		})
+	}
+}
+
+func TestOfflineTransferSlipSync(t *testing.T) {
+	orderID := uuidPtr("11111111-1111-1111-1111-111111111111")
+	userID := uuidPtr("22222222-2222-2222-2222-222222222222")
+	variantID := uuidPtr("33333333-3333-3333-3333-333333333333")
+	reference := "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+	var photo bytes.Buffer
+	if err := png.Encode(&photo, image.NewRGBA(image.Rect(0, 0, 1, 1))); err != nil {
+		t.Fatal(err)
+	}
+	queries := &fakeOrderStore{
+		ordersByClientUUID: map[string]sqlc.Order{},
+		ordersByID:         map[string]sqlc.Order{},
+		itemsByOrderID:     map[string][]sqlc.ListOrderItemsByOrderIDRow{},
+		variantsByID:       map[string]sqlc.Variant{variantID.String(): {ID: variantID}},
+		createOrderResult:  sqlc.Order{ID: orderID, ClientUuid: reference, UserID: userID, TotalAmount: 1200},
+	}
+	inventory := newFakeInventory(map[string]int64{variantID.String(): 10})
+	handler := NewHandler(NewService(queries, inventory)).Routes()
+	body, err := json.Marshal(syncOrdersRequest{Orders: []syncOrderRequest{{
+		ClientUUID: reference,
+		Items:      []orderItemInput{{VariantID: variantID.String(), Quantity: 1, UnitPrice: 1200}},
+		Payment:    &paymentRequest{Method: "promptpay", TenderedAmount: 1200, TransferSlip: photo.Bytes()},
+	}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		req := httptest.NewRequest(http.MethodPost, "/sync", bytes.NewReader(body))
+		req = req.WithContext(context.WithValue(req.Context(), auth.UserIDKey, userID.String()))
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"succeeded":1`) {
+			t.Fatalf("sync response: %d %s", rec.Code, rec.Body)
+		}
+	}
+	payment := queries.paymentByOrderID[orderID.String()]
+	if queries.createOrderCalls != 1 || queries.createPaymentCalls != 1 ||
+		!bytes.Equal(payment.SlipPhoto, photo.Bytes()) || payment.SlipContentType.String != "image/png" {
+		t.Fatalf("expected one order and payment with saved evidence, got %d orders and %d payments", queries.createOrderCalls, queries.createPaymentCalls)
+	}
 }

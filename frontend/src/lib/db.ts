@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie'
-import type { PaymentMethod, ReceiptSnapshot } from '@/lib/api'
+import type { PaymentMethod, ReceiptSnapshot, TransferSlip } from '@/lib/api'
 
 export interface CachedCategory {
   id: string
@@ -34,9 +34,18 @@ export interface QueuedOrder {
   paymentMethod: PaymentMethod
   tenderedAmount: number
   localReceipt: ReceiptSnapshot
+  transferSlip?: TransferSlip
   createdAt: number
   retryCount: number
   lastError?: string
+}
+
+export interface TransferSlipDraft extends TransferSlip {
+  id: string
+  userId: string
+  amount: number
+  merchant: string
+  name: string
 }
 
 export interface SyncState {
@@ -63,6 +72,7 @@ class OpenPOSDatabase extends Dexie {
   categories!: Table<CachedCategory, string>
   variants!: Table<CachedVariant, string>
   queuedOrders!: Table<QueuedOrder, string>
+  transferSlipDrafts!: Table<TransferSlipDraft, string>
   syncState!: Table<SyncState, string>
   queuedAdjustments!: Table<QueuedAdjustment, string>
 
@@ -75,6 +85,7 @@ class OpenPOSDatabase extends Dexie {
       syncState: 'id',
       queuedAdjustments: 'id, status, createdAt',
     })
+    this.version(3).stores({ transferSlipDrafts: 'id' })
   }
 }
 

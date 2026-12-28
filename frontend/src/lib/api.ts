@@ -59,6 +59,7 @@ export type PaymentMethod = 'cash' | 'promptpay'
 export interface CompletePaymentRequest {
   method: PaymentMethod
   tendered_amount: number
+  transfer_slip?: string
 }
 
 export interface ReceiptItem {
@@ -68,7 +69,13 @@ export interface ReceiptItem {
   subtotal: number
 }
 
+export interface TransferSlip {
+  photo: string
+  content_type: 'image/jpeg' | 'image/png'
+}
+
 export interface ReceiptSnapshot {
+  has_transfer_slip?: boolean
   store_name: string
   paid_at: string
   order_id: string
@@ -187,6 +194,11 @@ export const api = {
     return requestJSON<ApiSuccess<ReceiptSnapshot>>(`/api/orders/${orderId}/payments`, {
       method: 'POST',
       body: JSON.stringify(body),
+    })
+  },
+  getTransferSlip(orderReference: string, signal?: AbortSignal) {
+    return requestJSON<ApiSuccess<TransferSlip>>(`/api/orders/${encodeURIComponent(orderReference)}/transfer-slip`, {
+      cache: 'no-store', signal,
     })
   },
   getReceipt(orderId: string) {

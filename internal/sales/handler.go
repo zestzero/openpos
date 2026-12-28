@@ -2,10 +2,12 @@ package sales
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"os"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5"
 
 	"github.com/zestzero/openpos/internal/middleware"
 )
@@ -30,6 +32,7 @@ func (h *Handler) Routes() http.Handler {
 	r.Get("/{id}", h.GetOrder)
 	r.Post("/{id}/payments", h.CompletePayment)
 	r.Get("/{id}/receipt", h.GetReceipt)
+	r.Get("/{id}/transfer-slip", h.GetTransferSlip)
 	return r
 }
 
@@ -54,21 +57,22 @@ type syncOrdersRequest struct {
 	Orders []syncOrderRequest `json:"orders"`
 }
 
+type paymentRequest struct {
+	Method         string `json:"method"`
+	TenderedAmount int64  `json:"tendered_amount"`
+	TransferSlip   []byte `json:"transfer_slip,omitempty"`
+}
+
 type syncOrderRequest struct {
 	ClientUUID     string           `json:"client_uuid"`
 	DiscountAmount int64            `json:"discount_amount"`
 	Items          []orderItemInput `json:"items"`
-	Payment        *struct {
-		Method         string `json:"method"`
-		TenderedAmount int64  `json:"tendered_amount"`
-	} `json:"payment,omitempty"`
+	Payment        *paymentRequest  `json:"payment,omitempty"`
 }
 
 func (h *Handler) CompletePayment(w http.ResponseWriter, r *http.Request) {
-	var req struct {
-		Method         string `json:"method"`
-		TenderedAmount int64  `json:"tendered_amount"`
-	}
+	r.Body = http.MaxBytesReader(w, r.Body, 5<<20)
+	var req paymentRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "invalid request body", http.StatusBadRequest)
 		return
@@ -83,9 +87,15 @@ func (h *Handler) CompletePayment(w http.ResponseWriter, r *http.Request) {
 		Method:         req.Method,
 		TenderedAmount: req.TenderedAmount,
 		StoreName:      h.storeName,
+		UserID:         middleware.GetUserID(r.Context()),
+		TransferSlip:   req.TransferSlip,
 	})
 	if err != nil {
-		if err == ErrInvalidOrder {
+		if errors.Is(err, ErrSlipAccessDenied) {
+			http.Error(w, err.Error(), http.StatusForbidden)
+			return
+		}
+		if err == ErrInvalidOrder || errors.Is(err, ErrInvalidTransferSlip) {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
@@ -98,6 +108,27 @@ func (h *Handler) CompletePayment(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(successResponse{Data: receipt})
+}
+
+func (h *Handler) GetTransferSlip(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "private, no-store")
+	userID := middleware.GetUserID(r.Context())
+	if userID == "" {
+		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+	slip, err := h.service.GetTransferSlip(r.Context(), chi.URLParam(r, "id"), userID, middleware.GetUserRole(r.Context()))
+	switch {
+	case errors.Is(err, ErrSlipAccessDenied):
+		http.Error(w, err.Error(), http.StatusForbidden)
+	case errors.Is(err, ErrOrderNotFound), errors.Is(err, pgx.ErrNoRows):
+		http.Error(w, "transfer slip not found", http.StatusNotFound)
+	case err != nil:
+		http.Error(w, "could not load transfer slip", http.StatusInternalServerError)
+	default:
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(successResponse{Data: slip})
+	}
 }
 
 func (h *Handler) GetReceipt(w http.ResponseWriter, r *http.Request) {
@@ -188,6 +219,7 @@ func (h *Handler) CreateOrder(w http.ResponseWriter, r *http.Request) {
 
 // POST /orders/sync - Sync a batch of offline orders
 func (h *Handler) SyncOrders(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 8<<20)
 	var req syncOrdersRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "invalid request body", http.StatusBadRequest)
@@ -228,7 +260,7 @@ func (h *Handler) SyncOrders(w http.ResponseWriter, r *http.Request) {
 			StoreName: h.storeName,
 		}
 		if order.Payment != nil {
-			inputs[i].Payment = &SyncPaymentInput{Method: order.Payment.Method, TenderedAmount: order.Payment.TenderedAmount}
+			inputs[i].Payment = &SyncPaymentInput{Method: order.Payment.Method, TenderedAmount: order.Payment.TenderedAmount, TransferSlip: order.Payment.TransferSlip}
 		}
 	}
 

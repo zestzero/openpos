@@ -16,8 +16,11 @@ export function useOfflineOrders() {
       retryCount: 0,
       createdAt: Date.now(),
     }
-    await db.queuedOrders.add(queued)
-    await updateSyncState()
+    await db.transaction('rw', db.queuedOrders, db.syncState, db.transferSlipDrafts, async () => {
+      await db.queuedOrders.add(queued)
+      if (queued.transferSlip) await db.transferSlipDrafts.delete(queued.id)
+      await updateSyncState()
+    })
     return queued
   }, [])
 
