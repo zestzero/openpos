@@ -1,9 +1,7 @@
 <!-- code-review-graph MCP tools -->
 ## Start coding
 
-Boot playbook for agents joining this repo: **[docs/agents/start-coding.md](docs/agents/start-coding.md)**.
-
-Doc index: [docs/agents/README.md](docs/agents/README.md). Conventions: [AGENTS.md](AGENTS.md). Domain language: [CONTEXT.md](CONTEXT.md).
+Start with **[AGENTS.md](AGENTS.md)**. Use the [agent index](docs/agents/README.md) for additional references.
 
 ## Agent skills
 

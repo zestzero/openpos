@@ -1,19 +1,11 @@
 # Agent documentation
 
-Guides for AI agents (and humans) working in this repository.
+Start with [AGENTS.md](../../AGENTS.md). Use this index to look up a specific topic.
 
-| Doc | Purpose |
-|-----|---------|
-| [start-coding.md](./start-coding.md) | **Start here.** Boot the repo, reading order, change recipes, verification, landmines |
-| [domain.md](./domain.md) | How to consume `CONTEXT.md` and ADRs |
-| [issue-tracker.md](./issue-tracker.md) | Local markdown issues under `.scratch/` |
-| [triage-labels.md](./triage-labels.md) | Status vocabulary for issues |
-| [../repo-understanding.md](../repo-understanding.md) | Deeper mental model and “where to start” by feature area |
-
-Also read at repo root:
-
-- `AGENTS.md` — coding conventions (stack, Go/frontend rules, tests)
-- `CONTEXT.md` — domain vocabulary and non-negotiable data rules
-- `PRODUCT.md` — frontline POS product principles
-- `DESIGN.md` — UI design system notes
-- `.planning/codebase/` — generated codebase map (stack, architecture, conventions, concerns)
+| Topic | Reference |
+| --- | --- |
+| Development | [Local setup](start-coding.md#local-setup) and [change recipes with checks](../../AGENTS.md#where-to-work) |
+| Domain | [Vocabulary and data rules](../../CONTEXT.md#core-domain-vocabulary) and [architecture decisions](domain.md) |
+| POS experience | [Product rules](../../PRODUCT.md) and [design system](../../DESIGN.md) |
+| Local Markdown issues | [Issue tracker](issue-tracker.md) and [triage labels](triage-labels.md) |
+| Architecture | [Runtime flows](../repo-understanding.md) and [codebase map](../../.planning/codebase/) |

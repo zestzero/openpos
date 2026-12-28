@@ -4,7 +4,7 @@
 
 Build a working mental model of the OpenPOS repository: domain concepts, runtime flows, architectural boundaries, and where to start for future changes.
 
-**Agent boot playbook:** start with [docs/agents/start-coding.md](./agents/start-coding.md) for setup, change recipes, and landmines; use this file for deeper flow maps.
+Start with [AGENTS.md](../AGENTS.md) for task-specific guidance. Use this map to trace flows across features.
 
 ## High-Level Product Shape
 
