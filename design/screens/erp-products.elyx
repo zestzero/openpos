@@ -1,0 +1,311 @@
+import "design/tokens/erp.elyx" as erp
+import "frontend/src/erp/tables/ProductTable.tsx" as tables
+import "design/components/erp.elyx" as ui
+import "design/blocks/catalog.elyx" as rows
+import "design/blocks/sidebar.elyx" as shell
+import "design/assets/icons/Barcode.svg" as bars
+import "design/assets/tea.svg" as teaArt
+import "design/assets/icons/Search.svg" as searchSvg
+import "design/assets/icons/X.svg" as cross
+
+@with-context(shell="products")
+file {}
+
+products = frame {
+  meta: {
+    code: "frontend/src/erp/products/ProductManagementPage.tsx#ProductManagementPage",
+    route: "/erp/products"
+  },
+  left: 1850px,
+  top: 0px,
+  width: 1536px,
+  height: 930px,
+  fill: erp.colors.background,
+  children: catalog,
+
+  catalog = frame : tables.ProductTable {
+    props: {
+      barcodeLabelCount: 2,
+      products: {length: 2, scenario: "retail"},
+      selectedVariantIds: {batch: "coffee"}
+    },
+    width: 100%
+  }
+}
+
+refined = frame {
+  left: 0px,
+  top: 0px,
+  width: 1536px,
+  height: 930px,
+  layout: {stack: {}},
+  fill: erp.colors.background,
+  children: [sidebar, main],
+
+  sidebar = frame : shell.sidebar {}
+
+  main = frame {
+    layout: {stack: {direction: .column, item-gap: erp.space.xl}},
+    padding: erp.space.gutter,
+    children: [heading, filters, catalog],
+
+    heading = frame {
+      width: 1224px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [title, create],
+
+      title = frame {
+        layout: {stack: {direction: .column, item-gap: 6px}},
+        children: [name, count],
+
+        name = text : ui.title {}
+
+        count = text : ui.body {
+          contents: "2 products  ·  4 variants",
+          fill[0].color: erp.colors.muted
+        }
+      }
+
+      create = frame : ui.button {}
+    }
+
+    filters = frame {
+      layout: {stack: {align-items: .center, item-gap: erp.space.md}},
+      children: [search, category, stock, status],
+
+      search = frame : ui.secondary {
+        width: 682px,
+        layout.stack.item-gap: 12px,
+        layout.stack.justify-content: .start,
+
+        label {
+          fill[0].color: erp.colors.muted,
+          contents: "Search by product, SKU or barcode",
+          font-style: "Regular"
+        }
+
+        glyph {
+          fill[0].color: erp.colors.muted,
+          contents: searchSvg
+        }
+      }
+
+      category = frame : ui.selectField {
+        width: 194px,
+        layout.stack.justify-content: .space-between
+      }
+
+      stock = frame : ui.selectField {
+        width: 158px,
+        layout.stack.justify-content: .space-between,
+
+        label {
+          contents: "All stock"
+        }
+      }
+
+      status = frame : ui.selectField {
+        width: 154px,
+        layout.stack.justify-content: .space-between,
+
+        label {
+          contents: "All statuses"
+        }
+      }
+    }
+
+    catalog = frame {
+      layout: {stack: {direction: .column}},
+      fill: erp.colors.surface,
+      border: erp.colors.line,
+      corner-radius: erp.space.panel,
+      overflow: .clip,
+      children: [toolbar, columns, coffee, small, large, tea, pouch, tin],
+
+      toolbar = frame {
+        width: 1224px,
+        height: 80px,
+        layout: {stack: {justify-content: .space-between, align-items: .center}},
+        padding: [0px, erp.space.xl],
+        children: [selection, print],
+
+        selection = frame {
+          layout: {stack: {align-items: .center, item-gap: 20px}},
+          children: [count, clear],
+
+          count = text : ui.heading {
+            contents: "2 variants selected"
+          }
+
+          clear = frame : ui.plain {
+            label {
+              contents: "Clear selection",
+              font-size: 14,
+              fill[0].color: erp.colors.muted
+            }
+
+            glyph {
+              fill[0].color: erp.colors.muted,
+              width: 16px,
+              height: 16px,
+              contents: cross
+            }
+          }
+        }
+
+        print = frame : ui.secondary {
+          glyph {
+            contents: bars
+          }
+
+          label {
+            contents: "Print barcodes (2)"
+          }
+        }
+      }
+
+      columns = frame : rows.header {}
+
+      coffee = frame : rows.productRow {
+        choice {
+          @with-variant(ui.checked)
+          box {
+            top: .nil
+          }
+        }
+      }
+
+      small = frame : rows.selectedRow {}
+
+      large = frame : rows.selectedRow {
+        actions {
+          lower {
+            opacity: 0.3
+          }
+
+          raise {
+            opacity: 1
+          }
+        }
+
+        inventory {
+          @with-variant(ui.low)
+          state {}
+        }
+
+        price {
+          contents: "440.00"
+        }
+
+        barcode {
+          contents: "8851234500024"
+        }
+
+        sku {
+          contents: "MS-WB-500"
+        }
+
+        identity {
+          name {
+            contents: "500 g bag"
+          }
+        }
+      }
+
+      tea = frame : rows.productRow {
+        inventory {
+          @with-variant(ui.low)
+          state {
+            label {
+              contents: "8 left"
+            }
+          }
+        }
+
+        identity {
+          photo {
+            fill[0].image.ref: teaArt
+          }
+
+          copy {
+            description {
+              contents: "Tea   ·   Loose leaf, Chiang Rai"
+            }
+
+            name {
+              contents: "Jasmine Green Tea"
+            }
+          }
+        }
+
+        pricing {
+          contents: "95.00 – 180.00"
+        }
+      }
+
+      pouch = frame : rows.variantRow {
+        inventory {
+          @with-variant(ui.low)
+          state {
+            label {
+              contents: "8 left"
+            }
+          }
+        }
+
+        price {
+          contents: "95.00"
+        }
+
+        barcode {
+          contents: "8851234500031"
+        }
+
+        sku {
+          contents: "JG-LF-050"
+        }
+
+        identity {
+          name {
+            contents: "50 g pouch"
+          }
+        }
+      }
+
+      tin = frame : rows.variantRow {
+        actions {
+          lower {
+            opacity: 0.3
+          }
+
+          raise {
+            opacity: 1
+          }
+        }
+
+        inventory {
+          @with-variant(ui.empty)
+          state {}
+        }
+
+        price {
+          contents: "180.00"
+        }
+
+        barcode {
+          contents: "8851234500048"
+        }
+
+        sku {
+          contents: "JG-LF-100"
+        }
+
+        identity {
+          name {
+            contents: "100 g tin"
+          }
+        }
+      }
+    }
+  }
+}

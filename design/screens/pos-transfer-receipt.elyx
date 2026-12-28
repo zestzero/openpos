@@ -1,0 +1,52 @@
+import "design/tokens/pos.elyx" as t
+import "design/screens/pos-receipt.elyx" as cash
+
+export transferReceipt = frame : cash.receipt {
+  left: 0px,
+  top: 0px,
+
+  summary {
+    paid {
+      amount {
+        fill[0].color: t.palette.green,
+        contents: "ผ่าน",
+        font-size: 18
+      }
+
+      label {
+        contents: "ผลการตรวจสอบ"
+      }
+    }
+
+    total {
+      amount {
+        contents: "แนบแล้ว",
+        font-size: 18
+      }
+
+      label {
+        contents: "หลักฐานการโอน"
+      }
+    }
+  }
+
+  change {
+    fill[0].color: t.palette.softLime,
+
+    amount {
+      contents: "฿179.00"
+    }
+
+    label {
+      contents: "ยอดที่ได้รับ"
+    }
+  }
+
+  desc {
+    contents: "ใบเสร็จเลขที่ 0042 · ชำระด้วย QR"
+  }
+
+  title {
+    contents: "ยืนยันการโอนแล้ว"
+  }
+}

@@ -85,6 +85,7 @@ vi.mock('@tanstack/react-router', async () => {
 
   return {
     ...actual,
+    Link: ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to}>{children}</a>,
     useNavigate: mocks.useNavigate,
     useRouterState: mocks.useRouterState,
   }
@@ -92,6 +93,8 @@ vi.mock('@tanstack/react-router', async () => {
 
 import { Route as posRoute } from '../pos'
 import { PosRoute } from '../pos'
+import { PosSaleRoute, Route as posSaleRoute } from '../pos.sale'
+import { Route as posInventoryRoute } from '../pos.inventory'
 
 describe('POS shell routes', () => {
   beforeEach(() => {
@@ -152,7 +155,7 @@ describe('POS shell routes', () => {
   })
 
   it('shows the cashier selling floor shell', () => {
-    render(<PosRoute />)
+    render(<PosSaleRoute />)
 
     expect(screen.getByRole('textbox', { name: 'Search products' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Product categories' })).toBeInTheDocument()
@@ -163,8 +166,14 @@ describe('POS shell routes', () => {
     expect(mocks.startReview).toHaveBeenCalledTimes(1)
   })
 
-  it('keeps the POS route open for owner and cashier roles', () => {
-    const beforeLoad = (posRoute as any).options.beforeLoad as (() => void) | undefined
+  it('shows the task picker with a link to resume the current sale', () => {
+    render(<PosRoute />)
+    expect(screen.getByRole('link', { name: /resume sale/i })).toHaveAttribute('href', '/pos/sale')
+    expect(screen.getByRole('link', { name: /adjust stock/i })).toHaveAttribute('href', '/pos/inventory')
+  })
+
+  it.each([posRoute, posSaleRoute, posInventoryRoute])('allows owners and cashiers on each POS route', (route) => {
+    const beforeLoad = route.options.beforeLoad as (() => void) | undefined
 
     expect(beforeLoad).toBeTypeOf('function')
 

@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 const mocks = vi.hoisted(() => ({ queueAdjustment: vi.fn(), getAllQueuedAdjustments: vi.fn(), syncPendingAdjustments: vi.fn(), useNetworkStatus: vi.fn(), useKeyboardWedge: vi.fn(), getProducts: vi.fn(), searchVariant: vi.fn() }))
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...await importOriginal<typeof import('@tanstack/react-router')>(),
+  Link: ({ to, children }: { to: string; children: React.ReactNode }) => <a href={to}>{children}</a>,
+}))
 vi.mock('@/pos/hooks/useOfflineAdjustments', () => ({ useOfflineAdjustments: () => ({ queueAdjustment: mocks.queueAdjustment, getAllQueuedAdjustments: mocks.getAllQueuedAdjustments }) }))
 vi.mock('@/pos/hooks/useSync', () => ({ useSync: () => ({ syncPendingAdjustments: mocks.syncPendingAdjustments }) }))
 vi.mock('@/pos/hooks/useNetworkStatus', () => ({ useNetworkStatus: mocks.useNetworkStatus }))
@@ -30,8 +34,8 @@ describe('simplified inventory flow', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Espresso Blend/ }))
   }
 
-  it('shows scan as the primary starting task and hides queue details', () => {
-    renderRoute(); expect(screen.getByRole('heading', { name: 'Adjust stock' })).toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Scan barcode with camera' })).toBeInTheDocument(); expect(screen.queryByText(/queue size/i)).not.toBeInTheDocument()
+  it('shows stock levels before searching and keeps the scanner available', async () => {
+    renderRoute(); expect(screen.getByRole('heading', { name: 'Adjust stock' })).toBeInTheDocument(); expect(screen.getByRole('button', { name: 'Scan barcode with camera' })).toBeInTheDocument(); expect(screen.queryByText(/queue size/i)).not.toBeInTheDocument(); expect(await screen.findByRole('button', { name: /Espresso Blend/ })).toHaveTextContent(/12/)
   })
 
   it('saves directly from the editor with a signed delta and API reason code', async () => {

@@ -14,6 +14,10 @@ export interface PosCheckoutSession {
   tenderedAmount: number
   receipt: ReceiptSnapshot | null
   savedOffline: boolean
+  pendingOrderId?: string
+  pendingSlipMerchant?: string
+  promptPayStep?: 'qr' | 'slip'
+  submitting?: boolean
   updatedAt: number
 }
 
@@ -54,6 +58,9 @@ function migrateSession(value: unknown): PosCheckoutSession {
       tenderedAmount: stored.tenderedAmount ?? 0,
       receipt: stored.receipt ?? null,
       savedOffline: stored.savedOffline ?? false,
+      pendingOrderId: stored.pendingOrderId,
+      pendingSlipMerchant: stored.pendingSlipMerchant,
+      promptPayStep: stored.promptPayStep,
       updatedAt: stored.updatedAt ?? Date.now(),
     }
   }
@@ -90,7 +97,7 @@ function emitChange() {
 function persistSession() {
   if (typeof window === 'undefined') return
   try {
-    window.localStorage.setItem(STORAGE_KEY_POS_CHECKOUT, JSON.stringify(checkoutSession))
+    window.localStorage.setItem(STORAGE_KEY_POS_CHECKOUT, JSON.stringify({ ...checkoutSession, submitting: undefined }))
   } catch {
     // Checkout remains usable in memory when storage is unavailable.
   }

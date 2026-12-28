@@ -26,11 +26,11 @@ WHERE order_id = $1
 ORDER BY created_at ASC;
 
 -- name: CreatePayment :one
-INSERT INTO payments (order_id, method, tendered_amount, change_due, paid_at)
-VALUES ($1, $2, $3, $4, NOW())
-RETURNING id, order_id, method, tendered_amount, change_due, paid_at, created_at;
+INSERT INTO payments (order_id, method, tendered_amount, change_due, paid_at, slip_photo, slip_content_type)
+VALUES ($1, $2, $3, $4, NOW(), sqlc.narg(slip_photo), sqlc.narg(slip_content_type))
+RETURNING id, order_id, method, tendered_amount, change_due, paid_at, created_at, slip_photo, slip_content_type;
 
 -- name: GetPaymentByOrderID :one
-SELECT id, order_id, method, tendered_amount, change_due, paid_at, created_at
+SELECT id, order_id, method, tendered_amount, change_due, paid_at, created_at, slip_photo, slip_content_type
 FROM payments
 WHERE order_id = $1;

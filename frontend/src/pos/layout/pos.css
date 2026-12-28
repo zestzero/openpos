@@ -1,0 +1,19 @@
+.pos-theme {
+  --background: #f6f7f2;
+  --foreground: #1b2118;
+  --card: #fefff9;
+  --card-foreground: #1b2118;
+  --popover: #fefff9;
+  --popover-foreground: #1b2118;
+  --primary: #1b2118;
+  --primary-foreground: #fefff9;
+  --secondary: #e8f3d3;
+  --secondary-foreground: #1b2118;
+  --muted: #e9ede4;
+  --muted-foreground: #50594b;
+  --accent: #c8f169;
+  --accent-foreground: #1b2118;
+  --border: #d7ddd1;
+  --input: #bac3b1;
+  --ring: #487040;
+}

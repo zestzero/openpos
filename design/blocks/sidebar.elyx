@@ -1,0 +1,185 @@
+import "design/tokens/erp.elyx" as t
+import "design/components/erp.elyx" as ui
+import "design/assets/icons/LayoutDashboard.svg" as dash
+import "design/assets/icons/FolderTree.svg" as folder
+import "design/assets/icons/Warehouse.svg" as warehouse
+import "design/assets/icons/ShoppingCart.svg" as cart
+import "design/assets/icons/ChartColumn.svg" as chart
+import "design/assets/icons/Settings.svg" as gear
+import "design/assets/icons/ScanLine.svg" as scan
+import "design/assets/icons/LogOut.svg" as logout
+import "design/assets/icons/Barcode.svg" as barcode
+
+export sidebar = frame {
+  left: 0px,
+  top: 0px,
+  width: 232px,
+  height: 930px,
+  layout: {stack: {direction: .column, justify-content: .space-between}},
+  fill: t.colors.surface,
+  border: {color: t.colors.line, sides: .right},
+  padding: [32px, 16px, 24px],
+  children: [topGroup, bottomGroup],
+
+  topGroup = frame {
+    layout: {stack: {direction: .column, item-gap: 44px}},
+    children: [logo, menu],
+
+    logo = frame {
+      layout: {stack: {align-items: .center, item-gap: 10px}},
+      padding-left: 12px,
+      children: [mark, name],
+
+      mark = frame {
+        width: 42px,
+        height: 42px,
+        layout: {stack: {justify-content: .center, align-items: .center}},
+        fill: t.colors.ink,
+        corner-radius: 14px,
+        children: bars,
+
+        bars = asset {
+          width: 28px,
+          height: 28px,
+          fill: t.colors.lime,
+          contents: barcode
+        }
+      }
+
+      name = text : ui.title {
+        contents: "OpenPOS",
+        font-size: 24
+      }
+    }
+
+    menu = frame {
+      layout: {stack: {direction: .column, item-gap: 6px}},
+      children: [
+        dashboard,
+        products,
+        categories,
+        inventory,
+        sales,
+        reports,
+        settings
+      ],
+
+      dashboard = frame : ui.nav {
+        glyph {
+          contents: dash
+        }
+
+        label {
+          contents: "Dashboard"
+        }
+      }
+
+      products = frame : ui.current {}
+
+      categories = frame : ui.nav {
+        glyph {
+          contents: folder
+        }
+
+        label {
+          contents: "Categories"
+        }
+      }
+
+      inventory = frame : ui.nav {
+        glyph {
+          contents: warehouse
+        }
+
+        label {
+          contents: "Inventory"
+        }
+      }
+
+      sales = frame : ui.nav {
+        glyph {
+          contents: cart
+        }
+
+        label {
+          contents: "Sales"
+        }
+      }
+
+      reports = frame : ui.nav {
+        glyph {
+          contents: chart
+        }
+
+        label {
+          contents: "Reports"
+        }
+      }
+
+      settings = frame : ui.nav {
+        glyph {
+          contents: gear
+        }
+
+        label {
+          contents: "Settings"
+        }
+      }
+    }
+  }
+
+  bottomGroup = frame {
+    layout: {stack: {direction: .column, item-gap: t.space.xl}},
+    children: [pos, account],
+
+    pos = frame : ui.secondary {
+      width: 200px,
+
+      glyph {
+        contents: scan
+      }
+
+      label {
+        contents: "Open POS"
+      }
+    }
+
+    account = frame {
+      width: 200px,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      border: {color: t.colors.line, sides: .top},
+      padding: [20px, 8px, 0px],
+      children: [owner, exit],
+
+      owner = frame {
+        layout: {stack: {align-items: .center, item-gap: 10px}},
+        children: [avatar, role],
+
+        avatar = frame {
+          width: 40px,
+          height: 40px,
+          layout: {stack: {justify-content: .center, align-items: .center}},
+          fill: t.colors.background,
+          corner-radius: 20px,
+          children: letter,
+
+          letter = text : ui.heading {
+            contents: "O"
+          }
+        }
+
+        role = text : ui.body {
+          contents: "Owner",
+          font-style: "Medium"
+        }
+      }
+
+      exit = asset {
+        width: 20px,
+        height: 20px,
+        fill: t.colors.muted,
+        contents: logout
+      }
+    }
+  }
+}

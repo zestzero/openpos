@@ -1,0 +1,179 @@
+import "design/assets/coffee.svg" as coffeeArt
+import "design/assets/tea.svg" as teaArt
+import "design/tokens/pos.elyx" as t
+import "design/components/pos.elyx" as ui
+
+export cart = frame {
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  height: 800px,
+  fill: t.palette.canvas,
+  overflow: .clip,
+  children: [header, title, desc, backBtn, coffee, tea, total, qrPay, dock],
+
+  header = frame : ui.mast {
+    left: 20px,
+    top: 12px,
+
+    b {
+      fill[0].color: t.palette.ink
+    }
+
+    step {
+      contents: "ขั้นตอน 2 / 4"
+    }
+  }
+
+  title = text : ui.headline {
+    left: 20px,
+    top: 103px,
+    contents: "ตรวจตะกร้า"
+  }
+
+  desc = text : ui.small {
+    left: 20px,
+    top: 148px,
+    contents: "2 รายการ · 3 ชิ้น"
+  }
+
+  backBtn = frame : ui.back {
+    top: 112px,
+    right: 20px
+  }
+
+  coffee = frame {
+    left: 20px,
+    top: 199px,
+    width: 350px,
+    height: 134px,
+    children: [art, name, unitPrice, amount, qty, line],
+
+    art = asset {
+      left: 0px,
+      top: 0px,
+      width: 56px,
+      height: 56px,
+      contents: coffeeArt
+    }
+
+    name = text : ui.body {
+      left: 68px,
+      top: 1px,
+      contents: "กาแฟคั่วบด"
+    }
+
+    unitPrice = text : ui.small {
+      left: 68px,
+      top: 29px,
+      contents: "ถุง 100 กรัม · ฿65.00"
+    }
+
+    amount = text : ui.money {
+      top: 9px,
+      right: 0px,
+      contents: "฿130.00",
+      font-size: 20
+    }
+
+    qty = frame : ui.quantity {
+      left: 68px,
+      top: 66px
+    }
+
+    line = shape : ui.divider {
+      left: 0px,
+      top: 133px
+    }
+  }
+
+  tea = frame {
+    left: 20px,
+    top: 350px,
+    width: 350px,
+    height: 134px,
+    children: [art, name, unitPrice, amount, qty, line],
+
+    art = asset {
+      left: 0px,
+      top: 0px,
+      width: 56px,
+      height: 56px,
+      contents: teaArt
+    }
+
+    name = text : ui.body {
+      left: 68px,
+      top: 1px,
+      contents: "ชาเขียว"
+    }
+
+    unitPrice = text : ui.small {
+      left: 68px,
+      top: 29px,
+      contents: "กระปุก 50 กรัม · ฿49.00"
+    }
+
+    amount = text : ui.money {
+      top: 9px,
+      right: 0px,
+      contents: "฿49.00",
+      font-size: 20
+    }
+
+    qty = frame : ui.quantity {
+      left: 68px,
+      top: 66px,
+
+      number {
+        contents: "1"
+      }
+    }
+
+    line = shape : ui.divider {
+      left: 0px,
+      top: 133px
+    }
+  }
+
+  total = frame {
+    left: 20px,
+    top: 550px,
+    width: 350px,
+    height: 68px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: t.palette.softLime,
+    corner-radius: 16px,
+    padding: [0px, 16px],
+    children: [label, price],
+
+    label = text : ui.body {
+      contents: "ยอดที่ต้องชำระ",
+      font-style: "Bold"
+    }
+
+    price = text : ui.money {
+      font-size: 29
+    }
+  }
+
+  dock = frame : ui.footer {
+    top: 698px,
+
+    action {
+      label {
+        contents: "รับเงินสด"
+      }
+    }
+  }
+
+  qrPay = frame : ui.outline {
+    left: 20px,
+    top: 629px,
+    width: 350px,
+
+    label {
+      contents: "ชำระด้วย QR"
+    }
+  }
+}

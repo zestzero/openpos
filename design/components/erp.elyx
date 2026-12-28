@@ -1,0 +1,230 @@
+import "design/tokens/erp.elyx" as t
+import "design/assets/icons/Plus.svg" as plus
+import "design/assets/icons/Boxes.svg" as boxes
+import "design/assets/icons/Check.svg" as tick
+import "design/assets/icons/ChevronDown.svg" as down
+
+export body = text {
+  left: 0px,
+  top: 0px,
+  fill: t.colors.ink,
+  contents: "Body",
+  font-size: t.sizes.body,
+  font-family: "Inter",
+  font-style: "Regular"
+}
+
+export caption = text : body {
+  left: 0px,
+  top: 90px,
+  contents: "Secondary",
+  font-size: t.sizes.caption,
+  fill[0].color: t.colors.muted
+}
+
+export heading = text : body {
+  left: 0px,
+  top: 180px,
+  contents: "Heading",
+  font-size: t.sizes.heading,
+  font-style: "SemiBold",
+  letter-spacing: -2%
+}
+
+export title = text : body {
+  left: 0px,
+  top: 270px,
+  contents: "Products",
+  font-size: t.sizes.title,
+  font-style: "Bold",
+  letter-spacing: -4%
+}
+
+@variants(secondary)
+export button = frame {
+  left: 300px,
+  height: t.space.control,
+  layout: {
+    stack: {
+      justify-content: .center,
+      align-items: .center,
+      item-gap: t.space.sm
+    }
+  },
+  fill: t.colors.ink,
+  corner-radius: t.space.pill,
+  padding: [0px, 20px],
+  children: [glyph, label],
+
+  glyph = asset {
+    width: 20px,
+    height: 20px,
+    fill: t.colors.surface,
+    contents: plus
+  }
+
+  label = text : body {
+    contents: "Create product",
+    font-style: "SemiBold",
+    fill[0].color: t.colors.surface
+  }
+}
+
+@variants(plain)
+export secondary = frame : button {
+  left: 300px,
+  top: 100px,
+  border[0].color: t.colors.line,
+  fill[0].color: t.colors.surface,
+
+  label {
+    fill[0].color: t.colors.ink,
+    contents: "Add",
+    font-style: "Medium"
+  }
+
+  glyph {
+    fill[0].color: t.colors.ink
+  }
+}
+
+export plain = frame : secondary {
+  left: 300px,
+  top: 200px,
+  padding-left: 12px,
+  padding-right: 12px,
+  border[0]: .nil,
+  fill[0]: .nil
+}
+
+@variants(current)
+export nav = frame : plain {
+  left: 600px,
+  top: -24px,
+  width: 200px,
+  padding-left: t.space.lg,
+  padding-right: t.space.lg,
+  layout.stack.item-gap: t.space.md,
+  layout.stack.justify-content: .start,
+
+  label {
+    fill[0].color: t.colors.muted,
+    contents: "Products"
+  }
+
+  glyph {
+    fill[0].color: t.colors.muted,
+    contents: boxes
+  }
+}
+
+export current = frame : nav {
+  left: 600px,
+  top: 100px,
+  fill[0].color: t.colors.lime,
+
+  label {
+    fill[0].color: t.colors.ink,
+    font-style: "SemiBold"
+  }
+
+  glyph {
+    fill[0].color: t.colors.ink
+  }
+}
+
+export selectField = frame : secondary {
+  left: 600px,
+  top: 200px,
+  layout.stack.item-gap: 20px,
+  overrides: [move(button.label, after = .nil)],
+
+  glyph {
+    width: 18px,
+    height: 18px,
+    contents: down
+  }
+
+  label {
+    contents: "All categories"
+  }
+}
+
+@variants(checked)
+export checkbox = frame {
+  left: 900px,
+  width: 21px,
+  height: 21px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: t.colors.surface,
+  border: {color: rgb(58.0392%, 60.7843%, 54.5098%), width: 1.5px},
+  corner-radius: 6px,
+  children: mark,
+
+  mark = asset {
+    width: 17px,
+    height: 17px,
+    display: .none,
+    fill: t.colors.surface,
+    contents: tick
+  }
+}
+
+export checked = frame : checkbox {
+  left: 900px,
+  top: 100px,
+  border[0]: .nil,
+  fill[0].color: t.colors.ink,
+
+  mark {
+    display: .visible
+  }
+}
+
+@variants(low, empty)
+export stock = frame {
+  left: 900px,
+  top: 200px,
+  layout: {stack: {align-items: .center, item-gap: t.space.sm}},
+  children: [dot, label],
+
+  dot = shape {
+    width: 8px,
+    height: 8px,
+    fill: t.colors.success,
+    type: .ellipse
+  }
+
+  label = text : body {
+    contents: "32 in stock",
+    font-style: "Medium"
+  }
+}
+
+export low = frame : stock {
+  left: 900px,
+  top: 300px,
+
+  label {
+    fill[0].color: t.colors.warning,
+    contents: "7 left"
+  }
+
+  dot {
+    fill[0].color: rgb(80.3922%, 46.6667%, 4.7059%)
+  }
+}
+
+export empty = frame : stock {
+  left: 900px,
+  top: 400px,
+
+  label {
+    fill[0].color: t.colors.danger,
+    contents: "Out of stock"
+  }
+
+  dot {
+    fill[0].color: t.colors.danger
+  }
+}

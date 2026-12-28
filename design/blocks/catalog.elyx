@@ -1,0 +1,296 @@
+import "design/tokens/erp.elyx" as t
+import "design/components/erp.elyx" as ui
+import "design/assets/icons/ChevronDown.svg" as down
+import "design/assets/icons/Pencil.svg" as pencil
+import "design/assets/icons/Archive.svg" as archiveSvg
+import "design/assets/icons/ChevronUp.svg" as up
+import "design/assets/coffee.svg" as coffee
+
+export archive = frame : ui.plain {
+  left: 0px,
+  top: 0px,
+
+  label {
+    fill[0].color: t.colors.muted,
+    contents: "Archive",
+    font-size: t.sizes.caption
+  }
+
+  glyph {
+    fill[0].color: t.colors.muted,
+    width: 18px,
+    height: 18px,
+    contents: archiveSvg
+  }
+}
+
+export arrow = frame : ui.plain {
+  left: 240px,
+  top: 0px,
+  width: 44px,
+  padding-top: 0px,
+  padding-left: 0px,
+  padding-bottom: 0px,
+  padding-right: 0px,
+
+  label {
+    display: .none
+  }
+
+  glyph {
+    contents: up
+  }
+}
+
+export header = frame {
+  left: 0px,
+  top: 120px,
+  width: 1224px,
+  height: 52px,
+  layout: {stack: {align-items: .center}},
+  fill: t.colors.subtle,
+  padding: [0px, t.space.xl],
+  children: [name, sku, barcode, price, spacer, stock, actions],
+
+  name = text : ui.caption {
+    width: 396px,
+    contents: "Product / variant",
+    font-style: "SemiBold"
+  }
+
+  sku = text : ui.caption {
+    width: 130px,
+    contents: "Variants / SKU",
+    font-style: "SemiBold"
+  }
+
+  barcode = text : ui.caption {
+    width: 150px,
+    contents: "Barcode",
+    font-style: "SemiBold"
+  }
+
+  price = text : ui.caption {
+    width: 120px,
+    contents: "Price (THB)",
+    font-style: "SemiBold",
+    align: .right
+  }
+
+  stock = text : ui.caption {
+    width: 130px,
+    contents: "Stock",
+    font-style: "SemiBold"
+  }
+
+  actions = text : ui.caption {
+    width: 210px,
+    contents: "Actions",
+    font-style: "SemiBold",
+    align: .right
+  }
+
+  spacer = frame {
+    width: 28px,
+    height: 1px
+  }
+}
+
+export productRow = frame {
+  left: 0px,
+  top: 240px,
+  width: 1224px,
+  height: 96px,
+  layout: {stack: {align-items: .center}},
+  fill: t.colors.subtle,
+  border: {color: t.colors.line, sides: [.top, .bottom]},
+  padding: [0px, t.space.xl],
+  children: [choice, identity, details, pricing, inventory, actions],
+
+  choice = frame {
+    width: 44px,
+    layout: {stack: {}},
+    children: box,
+
+    box = frame : ui.checkbox {}
+  }
+
+  identity = frame {
+    width: 352px,
+    layout: {stack: {align-items: .center, item-gap: t.space.lg}},
+    children: [photo, copy],
+
+    photo = frame {
+      width: 56px,
+      height: 56px,
+      fill: {image: {ref: coffee}}
+    }
+
+    copy = frame {
+      layout: {stack: {direction: .column, item-gap: t.space.xs}},
+      children: [name, description],
+
+      name = text : ui.heading {
+        contents: "Mae Suai Coffee"
+      }
+
+      description = text : ui.caption {
+        contents: "Coffee   ·   Medium roast, whole bean"
+      }
+    }
+  }
+
+  details = frame {
+    width: 232px,
+    layout: {stack: {direction: .column, item-gap: t.space.xs}},
+    children: [count, status],
+
+    count = text : ui.body {
+      contents: "2 variants",
+      font-style: "Medium"
+    }
+
+    status = text : ui.caption {
+      contents: "Active",
+      fill[0].color: t.colors.success
+    }
+  }
+
+  pricing = text : ui.body {
+    width: 168px,
+    contents: "235.00 – 440.00",
+    font-style: "SemiBold",
+    align: .right
+  }
+
+  inventory = frame {
+    width: 158px,
+    layout: {stack: {}},
+    padding-left: 28px,
+    children: state,
+
+    state = frame : ui.stock {
+      label {
+        contents: "39 in stock"
+      }
+    }
+  }
+
+  actions = frame {
+    width: 222px,
+    layout: {stack: {justify-content: .end, align-items: .center}},
+    children: [edit, archiveItem, collapse],
+
+    edit = frame : ui.plain {
+      padding-top: 0px,
+      padding-left: 8px,
+      padding-bottom: 0px,
+      padding-right: 8px,
+
+      glyph {
+        width: 18px,
+        height: 18px,
+        contents: pencil
+      }
+
+      label {
+        contents: "Edit",
+        font-size: t.sizes.caption
+      }
+    }
+
+    archiveItem = frame : archive {}
+
+    collapse = frame : arrow {
+      glyph {
+        contents: down
+      }
+    }
+  }
+}
+
+@variants(selectedRow)
+export variantRow = frame {
+  left: 0px,
+  top: 400px,
+  width: 1224px,
+  height: 76px,
+  layout: {stack: {align-items: .center}},
+  fill: t.colors.surface,
+  border: {color: t.colors.divider, sides: .bottom},
+  padding: [0px, t.space.xl],
+  children: [identity, sku, barcode, price, inventory, actions],
+
+  identity = frame {
+    width: 396px,
+    layout: {stack: {align-items: .center, item-gap: 20px}},
+    padding-left: 60px,
+    children: [box, name],
+
+    box = frame : ui.checkbox {}
+
+    name = text : ui.body {
+      contents: "250 g bag",
+      font-style: "Medium"
+    }
+  }
+
+  sku = text : ui.body {
+    width: 130px,
+    contents: "MS-WB-250",
+    fill[0].color: t.colors.muted
+  }
+
+  barcode = text : ui.body {
+    width: 150px,
+    contents: "8851234500017",
+    fill[0].color: t.colors.muted
+  }
+
+  price = text : ui.body {
+    width: 120px,
+    contents: "235.00",
+    font-style: "Medium",
+    align: .right
+  }
+
+  inventory = frame {
+    width: 158px,
+    layout: {stack: {}},
+    padding-left: 28px,
+    children: state,
+
+    state = frame : ui.stock {}
+  }
+
+  actions = frame {
+    width: 222px,
+    layout: {stack: {justify-content: .end, align-items: .center}},
+    children: [raise, lower, archiveItem],
+
+    raise = frame : arrow {
+      opacity: 0.3
+    }
+
+    lower = frame : arrow {
+      glyph {
+        contents: down
+      }
+    }
+
+    archiveItem = frame : archive {}
+  }
+}
+
+export selectedRow = frame : variantRow {
+  left: 0px,
+  top: 550px,
+  fill[0].color: t.colors.selection,
+
+  identity {
+    @with-variant(ui.checked)
+    box {
+      top: .nil
+    }
+  }
+}

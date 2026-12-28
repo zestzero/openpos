@@ -1,0 +1,36 @@
+@context(shell="products")
+file {}
+
+export colors = tokens {
+  background: rgb(95.1078%, 95.7916%, 93.4809%),
+  ink: rgb(8.5644%, 10.1333%, 7.1019%),
+  surface: rgb(99.191%, 99.5371%, 98.374%),
+  muted: rgb(32.3825%, 34.2639%, 29.5629%),
+  line: rgb(83.9862%, 84.9828%, 81.5914%),
+  divider: rgb(89.7645%, 90.7744%, 87.341%),
+  lime: rgb(80.7949%, 94.8995%, 46.7516%),
+  selection: rgb(92.8791%, 98.3988%, 82.4968%),
+  success: rgb(9.7414%, 43.7782%, 21.3757%),
+  warning: rgb(50.4922%, 28.3558%, 0%),
+  danger: rgb(71.6676%, 15.0963%, 16.9556%),
+  subtle: rgb(96.7519%, 97.2675%, 95.53%)
+}
+
+export sizes = tokens {
+  caption: 14,
+  body: 16,
+  heading: 18,
+  title: 40
+}
+
+export space = tokens {
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 24,
+  gutter: 40,
+  control: 48,
+  pill: 999,
+  panel: 24
+}

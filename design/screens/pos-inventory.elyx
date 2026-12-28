@@ -1,0 +1,96 @@
+import "design/assets/icons/Pencil.svg" as pencilSvg
+import "design/screens/pos-sale.elyx" as salePage
+import "design/components/pos.elyx" as ui
+
+export inventory = frame : salePage.sale {
+  left: 0px,
+  top: 0px,
+  overrides: [insert(divider, after = .nil), insert(backBtn, after = divider)],
+
+  header {
+    height: 48px,
+
+    d {
+      display: .none
+    }
+
+    c {
+      display: .none
+    }
+
+    b {
+      display: .none
+    }
+
+    a {
+      display: .none
+    }
+
+    step {
+      display: .none
+    }
+  }
+
+  dock {
+    display: .none
+  }
+
+  tea {
+    price {
+      display: .none
+    }
+
+    action {
+      glyph {
+        contents: pencilSvg
+      }
+    }
+
+    detail {
+      contents: "เหลือ 9 กระปุก"
+    }
+  }
+
+  coffee {
+    price {
+      display: .none
+    }
+
+    action {
+      glyph {
+        contents: pencilSvg
+      }
+    }
+
+    detail {
+      contents: "เหลือ 18 ถุง"
+    }
+  }
+
+  totalStrip {
+    display: .none
+  }
+
+  listLabel {
+    contents: "จำนวนคงเหลือ"
+  }
+
+  desc {
+    contents: "ค้นหาหรือสแกนสินค้าที่ต้องการปรับ"
+  }
+
+  title {
+    contents: "จัดการสต็อก"
+  }
+
+  backBtn = frame : ui.back {
+    left: 266px,
+    top: 112px
+  }
+
+  divider = shape : ui.divider {
+    left: 20px,
+    top: 75px,
+    width: 350px
+  }
+}

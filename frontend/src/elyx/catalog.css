@@ -1,0 +1,16 @@
+/* Elyx approximates column widths by character count rather than font metrics. */
+.catalog-preview table, .catalog-preview thead, .catalog-preview tbody {
+  display: block;
+}
+.catalog-preview tr {
+  display: grid;
+  grid-template-columns: 100px 1fr 152px 220px 230px 116px 248px;
+  align-items: center;
+}
+.catalog-preview th:not(:last-child) {
+  width: auto;
+  text-align: left;
+}
+.catalog-preview td[colspan] {
+  grid-column: 1 / -1;
+}

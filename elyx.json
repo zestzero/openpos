@@ -1,0 +1,34 @@
+{
+  "files": {
+    "include": [
+      ".",
+      "frontend/dist/assets/index-DAjZ2_21.css"
+    ]
+  },
+  "assets": {
+    "include": [
+      "design/assets",
+      "frontend/public",
+      "frontend/src/assets"
+    ]
+  },
+  "fonts": {
+    "include": [
+      "frontend/node_modules/@fontsource-variable/geist/files"
+    ]
+  },
+  "code": {
+    "include": [
+      "frontend/src/components",
+      "frontend/src/pos/components",
+      "frontend/src/erp/categories",
+      "frontend/src/erp/navigation",
+      "frontend/src/erp/products",
+      "frontend/src/erp/tables",
+      "frontend/src/erp/reports"
+    ]
+  },
+  "git": {
+    "flow": "relaxed"
+  }
+}

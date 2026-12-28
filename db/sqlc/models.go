@@ -66,13 +66,15 @@ type OrderItem struct {
 }
 
 type Payment struct {
-	ID             pgtype.UUID        `json:"id"`
-	OrderID        pgtype.UUID        `json:"order_id"`
-	Method         string             `json:"method"`
-	TenderedAmount int64              `json:"tendered_amount"`
-	ChangeDue      int64              `json:"change_due"`
-	PaidAt         pgtype.Timestamptz `json:"paid_at"`
-	CreatedAt      pgtype.Timestamptz `json:"created_at"`
+	ID              pgtype.UUID        `json:"id"`
+	OrderID         pgtype.UUID        `json:"order_id"`
+	Method          string             `json:"method"`
+	TenderedAmount  int64              `json:"tendered_amount"`
+	ChangeDue       int64              `json:"change_due"`
+	PaidAt          pgtype.Timestamptz `json:"paid_at"`
+	CreatedAt       pgtype.Timestamptz `json:"created_at"`
+	SlipPhoto       []byte             `json:"slip_photo"`
+	SlipContentType pgtype.Text        `json:"slip_content_type"`
 }
 
 type Product struct {
