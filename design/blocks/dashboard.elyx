@@ -1,0 +1,473 @@
+import "design/tokens/erp.elyx" as t
+import "design/components/erp.elyx" as ui
+import "design/components/dashboard.elyx" as parts
+
+@with-context(shell="products")
+file {}
+
+export salesTrend = frame {
+  left: 0px,
+  top: 0px,
+  width: 780px,
+  height: 354px,
+  fill: t.colors.surface,
+  border: t.colors.line,
+  corner-radius: t.space.panel,
+  children: [heading, period, scale, plot],
+
+  heading = frame : parts.sectionHeading {
+    left: 24px,
+    top: 24px,
+
+    description {
+      contents: "Daily sales in THB"
+    }
+  }
+
+  period = frame {
+    top: 24px,
+    right: 24px,
+    height: 34px,
+    layout: {stack: {align-items: .center}},
+    fill: t.colors.subtle,
+    corner-radius: t.space.pill,
+    padding: [0px, 12px],
+    children: label,
+
+    label = text : ui.caption {
+      contents: "22–28 Dec 2026"
+    }
+  }
+
+  scale = frame {
+    left: 24px,
+    top: 109px,
+    width: 48px,
+    height: 172px,
+    layout: {stack: {direction: .column, justify-content: .space-between}},
+    children: [upper, middle, lower, zero],
+
+    upper = text : ui.caption {
+      width: 42px,
+      contents: "15k",
+      align: .right
+    }
+
+    middle = text : ui.caption {
+      width: 42px,
+      contents: "10k",
+      align: .right
+    }
+
+    lower = text : ui.caption {
+      width: 42px,
+      contents: "5k",
+      align: .right
+    }
+
+    zero = text : ui.caption {
+      width: 42px,
+      contents: "0",
+      align: .right
+    }
+  }
+
+  plot = frame {
+    left: 80px,
+    top: 120px,
+    width: 676px,
+    height: 181px,
+    children: [lineTop, lineMid, lineLow, baseline, days],
+
+    lineTop = shape {
+      top: 0px,
+      width: 100%,
+      height: 1px,
+      fill: t.colors.divider,
+      type: .rect
+    }
+
+    lineMid = shape {
+      top: 50px,
+      width: 100%,
+      height: 1px,
+      fill: t.colors.divider,
+      type: .rect
+    }
+
+    lineLow = shape {
+      top: 100px,
+      width: 100%,
+      height: 1px,
+      fill: t.colors.divider,
+      type: .rect
+    }
+
+    baseline = shape {
+      top: 150px,
+      width: 100%,
+      height: 1px,
+      fill: t.colors.line,
+      type: .rect
+    }
+
+    days = frame {
+      top: 0px,
+      width: 100%,
+      layout: {stack: {justify-content: .space-between}},
+      children: [dec22, dec23, dec24, dec25, dec26, dec27, dec28],
+
+      dec22 = frame : parts.salesDay {}
+
+      dec23 = frame : parts.salesDay {
+        plot {
+          bar {
+            height: 68px
+          }
+        }
+
+        date {
+          contents: "23 Dec"
+        }
+      }
+
+      dec24 = frame : parts.salesDay {
+        plot {
+          bar {
+            height: 97px
+          }
+        }
+
+        date {
+          contents: "24 Dec"
+        }
+      }
+
+      dec25 = frame : parts.salesDay {
+        plot {
+          bar {
+            height: 76px
+          }
+        }
+
+        date {
+          contents: "25 Dec"
+        }
+      }
+
+      dec26 = frame : parts.salesDay {
+        plot {
+          bar {
+            height: 112px
+          }
+        }
+
+        date {
+          contents: "26 Dec"
+        }
+      }
+
+      dec27 = frame : parts.salesDay {
+        plot {
+          bar {
+            height: 101px
+          }
+        }
+
+        date {
+          contents: "27 Dec"
+        }
+      }
+
+      dec28 = frame : parts.today {}
+    }
+  }
+}
+
+export salesToday = frame {
+  left: 950px,
+  top: 0px,
+  width: 420px,
+  height: 354px,
+  fill: t.colors.surface,
+  border: t.colors.line,
+  corner-radius: t.space.panel,
+  children: [heading, total, count, mixTitle, mixBar, promptPay, cash],
+
+  heading = frame : parts.sectionHeading {
+    left: 24px,
+    top: 24px,
+
+    description {
+      display: .none
+    }
+
+    title {
+      contents: "Sales today"
+    }
+  }
+
+  total = text : ui.title {
+    left: 24px,
+    top: 62px,
+    contents: "฿12,480.00",
+    font-size: 44
+  }
+
+  count = text : ui.body {
+    left: 24px,
+    top: 119px,
+    contents: "48 paid transactions",
+    fill[0].color: t.colors.muted
+  }
+
+  mixTitle = text : ui.heading {
+    left: 24px,
+    top: 175px,
+    contents: "Payment mix"
+  }
+
+  mixBar = frame {
+    left: 24px,
+    top: 211px,
+    width: 372px,
+    height: 12px,
+    fill: t.colors.ink,
+    corner-radius: t.space.pill,
+    overflow: .clip,
+    children: promptPayShare,
+
+    promptPayShare = shape {
+      left: 0px,
+      width: 57.69%,
+      height: 100%,
+      fill: t.colors.lime,
+      type: .rect
+    }
+  }
+
+  promptPay = frame : parts.paymentRow {
+    left: 24px,
+    top: 236px
+  }
+
+  cash = frame : parts.paymentRow {
+    left: 24px,
+    top: 280px,
+    border[0].color: t.colors.divider,
+    border[0].sides: .top,
+
+    method {
+      swatch {
+        fill[0].color: t.colors.ink
+      }
+
+      label {
+        contents: "Cash"
+      }
+    }
+
+    amount {
+      share {
+        contents: "42%"
+      }
+
+      value {
+        contents: "฿5,280.00"
+      }
+    }
+  }
+}
+
+export recentTransactions = frame {
+  left: 0px,
+  top: 445px,
+  width: 780px,
+  height: 334px,
+  layout: {stack: {direction: .column, item-gap: 8px}},
+  fill: t.colors.surface,
+  border: t.colors.line,
+  corner-radius: t.space.panel,
+  padding: 24px,
+  children: [section, table],
+
+  section = frame {
+    width: 100%,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    children: [heading, viewSales],
+
+    heading = frame : parts.sectionHeading {
+      title {
+        contents: "Recent transactions"
+      }
+
+      description {
+        contents: "Latest paid sales today"
+      }
+    }
+
+    viewSales = frame : ui.secondary {
+      glyph {
+        display: .none
+      }
+
+      label {
+        contents: "View sales"
+      }
+    }
+  }
+
+  table = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    children: [columns, latest, second, third, fourth],
+
+    columns = frame {
+      width: 100%,
+      height: 38px,
+      layout: {stack: {align-items: .center}},
+      children: [receipt, time, method, amount],
+
+      receipt = text : ui.caption {
+        width: 29%,
+        contents: "Receipt"
+      }
+
+      time = text : ui.caption {
+        width: 22%,
+        contents: "Time"
+      }
+
+      method = text : ui.caption {
+        width: 26%,
+        contents: "Payment"
+      }
+
+      amount = text : ui.caption {
+        width: 23%,
+        contents: "Total (THB)",
+        align: .right
+      }
+    }
+
+    latest = frame : parts.transactionRow {
+      width: 100%
+    }
+
+    second = frame : parts.transactionRow {
+      width: 100%,
+
+      receipt {
+        contents: "#1047"
+      }
+
+      time {
+        contents: "14:35"
+      }
+
+      payment {
+        contents: "Cash"
+      }
+
+      total {
+        contents: "฿185.00"
+      }
+    }
+
+    third = frame : parts.transactionRow {
+      width: 100%,
+
+      receipt {
+        contents: "#1046"
+      }
+
+      time {
+        contents: "14:21"
+      }
+
+      total {
+        contents: "฿675.00"
+      }
+    }
+
+    fourth = frame : parts.transactionRow {
+      width: 100%,
+
+      receipt {
+        contents: "#1045"
+      }
+
+      time {
+        contents: "13:58"
+      }
+
+      payment {
+        contents: "Cash"
+      }
+
+      total {
+        contents: "฿95.00"
+      }
+    }
+  }
+}
+
+export inventoryAttention = frame {
+  left: 950px,
+  top: 445px,
+  width: 420px,
+  height: 334px,
+  layout: {stack: {direction: .column, item-gap: 17px}},
+  fill: t.colors.surface,
+  border: t.colors.line,
+  corner-radius: t.space.panel,
+  padding: 24px,
+  children: [heading, items],
+
+  heading = frame : parts.sectionHeading {
+    title {
+      contents: "Stock to review"
+    }
+
+    description {
+      contents: "1 out of stock  ·  2 low stock"
+    }
+  }
+
+  items = frame {
+    width: 100%,
+    layout: {stack: {direction: .column}},
+    children: [teaTin, coffeeBag, teaPouch],
+
+    teaTin = frame : parts.outOfStock {
+      width: 100%,
+      height: 69px
+    }
+
+    coffeeBag = frame : parts.stockAlert {
+      width: 100%,
+      height: 69px
+    }
+
+    teaPouch = frame : parts.stockAlert {
+      width: 100%,
+      height: 69px,
+
+      status {
+        label {
+          contents: "8 left"
+        }
+      }
+
+      item {
+        variant {
+          contents: "50 g pouch"
+        }
+
+        name {
+          contents: "Jasmine Green Tea"
+        }
+      }
+    }
+  }
+}

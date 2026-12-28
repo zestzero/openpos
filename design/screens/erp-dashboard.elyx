@@ -1,0 +1,97 @@
+import "design/tokens/erp.elyx" as t
+import "design/components/erp.elyx" as ui
+import "design/blocks/sidebar.elyx" as shell
+import "design/assets/icons/Warehouse.svg" as inventoryGlyph
+import "design/blocks/dashboard.elyx" as panels
+
+@with-context(shell="products")
+file {}
+
+export dashboard = frame {
+  left: 0px,
+  top: 0px,
+  width: 1536px,
+  height: 930px,
+  layout: {stack: {}},
+  fill: t.colors.background,
+  children: [sidebar, workspace],
+
+  sidebar = frame : shell.sidebar {
+    topGroup {
+      menu {
+        products {
+          fill[0].color: t.colors.surface,
+
+          label {
+            fill[0].color: t.colors.muted,
+            font-style: "Medium"
+          }
+
+          glyph {
+            fill[0].color: t.colors.muted
+          }
+        }
+
+        @with-variant(ui.current)
+        dashboard {}
+      }
+    }
+  }
+
+  workspace = frame {
+    width: 1304px,
+    layout: {stack: {direction: .column, item-gap: t.space.xl}},
+    padding: t.space.gutter,
+    children: [pageHeading, salesOverview, followUp],
+
+    pageHeading = frame {
+      width: 100%,
+      layout: {stack: {justify-content: .space-between, align-items: .center}},
+      children: [intro, reviewInventory],
+
+      intro = frame {
+        layout: {stack: {direction: .column, item-gap: 6px}},
+        children: [title, date],
+
+        title = text : ui.title {
+          contents: "Dashboard"
+        }
+
+        date = text : ui.body {
+          contents: "Monday, 28 December 2026",
+          fill[0].color: t.colors.muted
+        }
+      }
+
+      reviewInventory = frame : ui.button {
+        glyph {
+          contents: inventoryGlyph
+        }
+
+        label {
+          contents: "Review inventory"
+        }
+      }
+    }
+
+    salesOverview = frame {
+      width: 100%,
+      layout: {stack: {item-gap: t.space.xl}},
+      children: [trend, today],
+
+      trend = frame : panels.salesTrend {}
+
+      today = frame : panels.salesToday {}
+    }
+
+    followUp = frame {
+      width: 100%,
+      layout: {stack: {item-gap: t.space.xl}},
+      children: [transactions, inventory],
+
+      transactions = frame : panels.recentTransactions {}
+
+      inventory = frame : panels.inventoryAttention {}
+    }
+  }
+}
