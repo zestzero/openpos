@@ -1,0 +1,122 @@
+import "design/screens/pos-sale.elyx" as salePage
+import "design/screens/pos-cart.elyx" as cartPage
+import "design/screens/pos-cash-payment.elyx" as payPage
+import "design/screens/pos-receipt.elyx" as receiptPage
+import "design/screens/pos-qr-payment.elyx" as qrPage
+import "design/screens/pos-transfer-slip.elyx" as slipPage
+import "design/screens/pos-transfer-receipt.elyx" as transferPage
+import "design/screens/pos-home.elyx" as homePage
+import "design/screens/pos-inventory.elyx" as stockPage
+
+file {
+  draw-connections: .true
+}
+
+browse = frame : salePage.sale {
+  left: 0px,
+  top: 0px,
+
+  dock {
+    action {
+      connections[0].target: ::review,
+      connections[0].label: "Review cart"
+    }
+  }
+}
+
+review = frame : cartPage.cart {
+  left: 530px,
+  top: 0px,
+
+  dock {
+    action {
+      connections[0].target: ::takeCash,
+      connections[0].label: "Take cash"
+    }
+  }
+
+  qrPay {
+    connections[0].target: ::showQr,
+    connections[0].label: "Pay by QR",
+    connections[0].route: [{x: 0px}, {y: -118px}]
+  }
+}
+
+takeCash = frame : payPage.cashPayment {
+  left: 1060px,
+  top: 0px,
+
+  dock {
+    action {
+      connections[0].target: ::complete,
+      connections[0].label: "Confirm"
+    }
+  }
+}
+
+complete = frame : receiptPage.receipt {
+  left: 1590px,
+  top: 0px
+}
+
+showQr = frame : qrPage.showQr {
+  left: 0px,
+  top: 1030px,
+
+  dock {
+    action {
+      connections[0].target: ::attachSlip,
+      connections[0].label: "Add transfer slip"
+    }
+  }
+}
+
+attachSlip = frame : slipPage.uploadSlip {
+  left: 530px,
+  top: 1030px,
+
+  evidence {
+    choose {
+      connections[0].target: ::verifySlip,
+      connections[0].label: "Photo attached"
+    }
+  }
+}
+
+verifySlip = frame : slipPage.slipAttached {
+  left: 1060px,
+  top: 1030px,
+
+  dock {
+    action {
+      connections[0].target: ::transferComplete,
+      connections[0].label: "Verification passed"
+    }
+  }
+}
+
+transferComplete = frame : transferPage.transferReceipt {
+  left: 1590px,
+  top: 1030px
+}
+
+landing = frame : homePage.home {
+  left: -550px,
+  top: 0px,
+
+  openStock {
+    connections[0].target: ::stock,
+    connections[0].label: "Manage stock",
+    connections[0].label-position: 0.74
+  }
+
+  startSale {
+    connections[0].target: ::browse,
+    connections[0].label: "Start sale"
+  }
+}
+
+stock = frame : stockPage.inventory {
+  left: -550px,
+  top: 1030px
+}

@@ -98,16 +98,18 @@ func (q *Queries) CreateOrderItem(ctx context.Context, arg CreateOrderItemParams
 }
 
 const createPayment = `-- name: CreatePayment :one
-INSERT INTO payments (order_id, method, tendered_amount, change_due, paid_at)
-VALUES ($1, $2, $3, $4, NOW())
-RETURNING id, order_id, method, tendered_amount, change_due, paid_at, created_at
+INSERT INTO payments (order_id, method, tendered_amount, change_due, paid_at, slip_photo, slip_content_type)
+VALUES ($1, $2, $3, $4, NOW(), $5, $6)
+RETURNING id, order_id, method, tendered_amount, change_due, paid_at, created_at, slip_photo, slip_content_type
 `
 
 type CreatePaymentParams struct {
-	OrderID        pgtype.UUID `json:"order_id"`
-	Method         string      `json:"method"`
-	TenderedAmount int64       `json:"tendered_amount"`
-	ChangeDue      int64       `json:"change_due"`
+	OrderID         pgtype.UUID `json:"order_id"`
+	Method          string      `json:"method"`
+	TenderedAmount  int64       `json:"tendered_amount"`
+	ChangeDue       int64       `json:"change_due"`
+	SlipPhoto       []byte      `json:"slip_photo"`
+	SlipContentType pgtype.Text `json:"slip_content_type"`
 }
 
 func (q *Queries) CreatePayment(ctx context.Context, arg CreatePaymentParams) (Payment, error) {
@@ -116,6 +118,8 @@ func (q *Queries) CreatePayment(ctx context.Context, arg CreatePaymentParams) (P
 		arg.Method,
 		arg.TenderedAmount,
 		arg.ChangeDue,
+		arg.SlipPhoto,
+		arg.SlipContentType,
 	)
 	var i Payment
 	err := row.Scan(
@@ -126,6 +130,8 @@ func (q *Queries) CreatePayment(ctx context.Context, arg CreatePaymentParams) (P
 		&i.ChangeDue,
 		&i.PaidAt,
 		&i.CreatedAt,
+		&i.SlipPhoto,
+		&i.SlipContentType,
 	)
 	return i, err
 }
@@ -175,7 +181,7 @@ func (q *Queries) GetOrderByID(ctx context.Context, id pgtype.UUID) (Order, erro
 }
 
 const getPaymentByOrderID = `-- name: GetPaymentByOrderID :one
-SELECT id, order_id, method, tendered_amount, change_due, paid_at, created_at
+SELECT id, order_id, method, tendered_amount, change_due, paid_at, created_at, slip_photo, slip_content_type
 FROM payments
 WHERE order_id = $1
 `
@@ -191,6 +197,8 @@ func (q *Queries) GetPaymentByOrderID(ctx context.Context, orderID pgtype.UUID) 
 		&i.ChangeDue,
 		&i.PaidAt,
 		&i.CreatedAt,
+		&i.SlipPhoto,
+		&i.SlipContentType,
 	)
 	return i, err
 }

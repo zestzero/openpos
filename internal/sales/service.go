@@ -158,15 +158,16 @@ type Payment struct {
 }
 
 type ReceiptSnapshot struct {
-	StoreName      string        `json:"store_name"`
-	PaidAt         string        `json:"paid_at"`
-	OrderID        string        `json:"order_id"`
-	Items          []ReceiptItem `json:"items"`
-	DiscountAmount int64         `json:"discount_amount"`
-	TotalAmount    int64         `json:"total_amount"`
-	PaymentMethod  string        `json:"payment_method"`
-	TenderedAmount int64         `json:"tendered_amount"`
-	ChangeDue      int64         `json:"change_due"`
+	HasTransferSlip bool          `json:"has_transfer_slip,omitempty"`
+	StoreName       string        `json:"store_name"`
+	PaidAt          string        `json:"paid_at"`
+	OrderID         string        `json:"order_id"`
+	Items           []ReceiptItem `json:"items"`
+	DiscountAmount  int64         `json:"discount_amount"`
+	TotalAmount     int64         `json:"total_amount"`
+	PaymentMethod   string        `json:"payment_method"`
+	TenderedAmount  int64         `json:"tendered_amount"`
+	ChangeDue       int64         `json:"change_due"`
 }
 
 type ReceiptItem struct {
@@ -177,6 +178,8 @@ type ReceiptItem struct {
 }
 
 type CompletePaymentInput struct {
+	UserID         string
+	TransferSlip   []byte
 	OrderID        string
 	Method         string
 	TenderedAmount int64
@@ -190,6 +193,7 @@ type SyncOrderInput struct {
 }
 
 type SyncPaymentInput struct {
+	TransferSlip   []byte
 	Method         string
 	TenderedAmount int64
 }
@@ -269,7 +273,7 @@ func (s *Service) CreateOrder(ctx context.Context, input CreateOrderInput) (*Ord
 }
 
 func (s *Service) SyncOrders(ctx context.Context, inputs []CreateOrderInput) (SyncResult, error) {
-	result := SyncResult{Processed: len(inputs)}
+	result := SyncResult{Processed: len(inputs), Errors: []SyncError{}}
 	for _, input := range inputs {
 		order, err := s.CreateOrder(ctx, input)
 		if err != nil {
@@ -285,7 +289,7 @@ func (s *Service) SyncOrders(ctx context.Context, inputs []CreateOrderInput) (Sy
 }
 
 func (s *Service) SyncPaidOrders(ctx context.Context, inputs []SyncOrderInput) (SyncResult, error) {
-	result := SyncResult{Processed: len(inputs)}
+	result := SyncResult{Processed: len(inputs), Errors: []SyncError{}}
 	for _, input := range inputs {
 		if err := s.syncPaidOrder(ctx, input); err != nil {
 			result.Failed++
@@ -306,6 +310,10 @@ func (s *Service) syncPaidOrder(ctx context.Context, input SyncOrderInput) error
 		return err
 	}
 
+	if _, err := transferSlipContentType(input.Payment.TransferSlip, input.Payment.Method); err != nil {
+		return err
+	}
+
 	if s.pool == nil {
 		order, err := s.CreateOrder(ctx, input.Order)
 		if err != nil {
@@ -313,6 +321,7 @@ func (s *Service) syncPaidOrder(ctx context.Context, input SyncOrderInput) error
 		}
 		_, err = s.completePaymentWithStore(ctx, s.queries, order.ID, CompletePaymentInput{
 			OrderID: order.ID, Method: input.Payment.Method, TenderedAmount: input.Payment.TenderedAmount, StoreName: input.StoreName,
+			UserID: input.Order.UserID, TransferSlip: input.Payment.TransferSlip,
 		})
 		return err
 	}
@@ -362,6 +371,7 @@ func (s *Service) syncPaidOrder(ctx context.Context, input SyncOrderInput) error
 
 	if _, err = s.completePaymentWithStore(ctx, store, order.ID, CompletePaymentInput{
 		OrderID: order.ID, Method: input.Payment.Method, TenderedAmount: input.Payment.TenderedAmount, StoreName: input.StoreName,
+		UserID: input.Order.UserID, TransferSlip: input.Payment.TransferSlip,
 	}); err != nil {
 		return err
 	}
@@ -398,8 +408,22 @@ func (s *Service) completePaymentWithStore(ctx context.Context, store orderStore
 		return nil, ErrOrderNotFound
 	}
 
+	if (input.TransferSlip != nil && input.UserID == "") ||
+		(input.UserID != "" && order.UserID.Valid && order.UserID.String() != input.UserID) {
+		return nil, ErrSlipAccessDenied
+	}
+	contentType, err := transferSlipContentType(input.TransferSlip, input.Method)
+	if err != nil {
+		return nil, err
+	}
+
 	if payment, err := store.GetPaymentByOrderID(ctx, orderID); err == nil {
+		if err := checkExistingSlip(payment, input.TransferSlip); err != nil {
+			return nil, err
+		}
 		return s.loadReceiptSnapshotWithStore(ctx, store, order, payment, input.StoreName)
+	} else if !errors.Is(err, pgx.ErrNoRows) {
+		return nil, fmt.Errorf("looking up payment: %w", err)
 	}
 
 	total := order.TotalAmount
@@ -418,13 +442,18 @@ func (s *Service) completePaymentWithStore(ctx context.Context, store orderStore
 	}
 
 	payment, err := store.CreatePayment(ctx, sqlc.CreatePaymentParams{
-		OrderID:        orderID,
-		Method:         input.Method,
-		TenderedAmount: input.TenderedAmount,
-		ChangeDue:      changeDue,
+		OrderID:         orderID,
+		Method:          input.Method,
+		TenderedAmount:  input.TenderedAmount,
+		ChangeDue:       changeDue,
+		SlipPhoto:       input.TransferSlip,
+		SlipContentType: pgtype.Text{String: contentType, Valid: contentType != ""},
 	})
 	if err != nil {
 		if existing, lookupErr := store.GetPaymentByOrderID(ctx, orderID); lookupErr == nil {
+			if err := checkExistingSlip(existing, input.TransferSlip); err != nil {
+				return nil, err
+			}
 			return s.loadReceiptSnapshotWithStore(ctx, store, order, existing, input.StoreName)
 		}
 		return nil, fmt.Errorf("creating payment: %w", err)
@@ -530,15 +559,16 @@ func (s *Service) loadReceiptSnapshotWithStore(ctx context.Context, store orderS
 	}
 
 	return &ReceiptSnapshot{
-		StoreName:      storeName,
-		PaidAt:         payment.PaidAt.Time.Format("2006-01-02T15:04:05Z07:00"),
-		OrderID:        order.ID.String(),
-		Items:          receiptItems,
-		DiscountAmount: order.DiscountAmount,
-		TotalAmount:    order.TotalAmount,
-		PaymentMethod:  payment.Method,
-		TenderedAmount: payment.TenderedAmount,
-		ChangeDue:      payment.ChangeDue,
+		HasTransferSlip: len(payment.SlipPhoto) > 0,
+		StoreName:       storeName,
+		PaidAt:          payment.PaidAt.Time.Format("2006-01-02T15:04:05Z07:00"),
+		OrderID:         order.ID.String(),
+		Items:           receiptItems,
+		DiscountAmount:  order.DiscountAmount,
+		TotalAmount:     order.TotalAmount,
+		PaymentMethod:   payment.Method,
+		TenderedAmount:  payment.TenderedAmount,
+		ChangeDue:       payment.ChangeDue,
 	}, nil
 }
 

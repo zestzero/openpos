@@ -1,0 +1,122 @@
+import "design/tokens/pos.elyx" as t
+import "design/components/pos.elyx" as ui
+import "design/assets/pos-qr-demo.svg" as qrArt
+
+export showQr = frame {
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  height: 800px,
+  fill: t.palette.canvas,
+  overflow: .clip,
+  children: [header, title, desc, backBtn, paymentDetails, afterTransfer, dock],
+
+  header = frame : ui.mast {
+    left: 20px,
+    top: 12px,
+
+    c {
+      fill[0].color: t.palette.ink
+    }
+
+    b {
+      fill[0].color: t.palette.ink
+    }
+
+    step {
+      contents: "ขั้นตอน 3 / 4"
+    }
+  }
+
+  title = text : ui.headline {
+    left: 20px,
+    top: 103px,
+    contents: "ชำระด้วย QR"
+  }
+
+  desc = text : ui.small {
+    left: 20px,
+    top: 148px,
+    contents: "ให้ลูกค้าสแกนด้วยแอปธนาคาร"
+  }
+
+  backBtn = frame : ui.back {
+    top: 112px,
+    right: 20px
+  }
+
+  paymentDetails = frame {
+    left: 20px,
+    top: 195px,
+    width: 350px,
+    height: 371px,
+    fill: t.palette.paper,
+    border: t.palette.rule,
+    corner-radius: 24px,
+    children: [merchant, amount, art, sample],
+
+    merchant = text : ui.body {
+      left: 0px,
+      top: 24px,
+      width: 350px,
+      contents: "ร้านโอเพ่นมาร์ท",
+      align: .center
+    }
+
+    amount = text : ui.money {
+      left: 0px,
+      top: 53px,
+      width: 350px,
+      font-size: 40,
+      align: .center
+    }
+
+    art = asset {
+      left: 69px,
+      top: 107px,
+      width: 212px,
+      height: 212px,
+      contents: qrArt
+    }
+
+    sample = text : ui.small {
+      left: 0px,
+      top: 327px,
+      width: 350px,
+      contents: "QR ตัวอย่าง · ใช้ชำระเงินจริงไม่ได้",
+      align: .center
+    }
+  }
+
+  afterTransfer = frame {
+    left: 20px,
+    top: 590px,
+    width: 350px,
+    height: 80px,
+    fill: t.palette.softLime,
+    corner-radius: 16px,
+    children: [heading, hint],
+
+    heading = text : ui.body {
+      left: 16px,
+      top: 13px,
+      contents: "เมื่อลูกค้าโอนแล้ว"
+    }
+
+    hint = text : ui.small {
+      left: 16px,
+      top: 42px,
+      contents: "แนบรูปสลิปเพื่อตรวจสอบก่อนปิดการขาย"
+    }
+  }
+
+  dock = frame : ui.footer {
+    top: 698px,
+
+    action {
+      label {
+        contents: "ไปแนบรูปสลิป"
+      }
+    }
+  }
+}

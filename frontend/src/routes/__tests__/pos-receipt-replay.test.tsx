@@ -61,7 +61,7 @@ vi.mock('@/pos/layout/PosLayout', () => ({
 }))
 
 import { STORAGE_KEY_LATEST_RECEIPT } from '@/lib/constants'
-import { PosRoute } from '../pos'
+import { PosSaleRoute } from '../pos.sale'
 import { LatestReceiptReprint } from '@/pos/components/LatestReceiptReprint'
 import { useLatestReceipt } from '@/pos/hooks/useLatestReceipt'
 
@@ -144,13 +144,13 @@ describe('pos receipt replay', () => {
     await waitFor(() => {
       expect(screen.getByText(/receipt unavailable/i)).toBeInTheDocument()
     })
-    view.rerender(<PosRoute />)
+    view.rerender(<PosSaleRoute />)
     expect(screen.getByText('Search bar')).toBeInTheDocument()
     expect(screen.queryByText(/reopen sale/i)).not.toBeInTheDocument()
   })
 
   it('does not render reopen-sale wording or a recent-orders list', () => {
-    render(<PosRoute />)
+    render(<PosSaleRoute />)
 
     expect(screen.queryByText(/reopen sale/i)).not.toBeInTheDocument()
     expect(screen.queryByRole('list', { name: /recent orders/i })).not.toBeInTheDocument()

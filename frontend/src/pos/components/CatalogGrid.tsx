@@ -22,15 +22,15 @@ export function CatalogGrid({ categoryId, onProductAdded }: CatalogGridProps) {
     staleTime: 30 * 1000, // 30 seconds
   })
 
-  const products: ProductWithVariants[] = data ?? []
+  const products: ProductWithVariants[] = (data ?? []).filter((item) => item.variants.some((variant) => variant.is_active))
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {Array.from({ length: 8 }).map((_, i) => (
+      <div className="divide-y divide-border">
+        {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="min-h-36 animate-pulse rounded-xl border border-border bg-card"
+            className="h-20 animate-pulse bg-muted"
           />
         ))}
       </div>
@@ -57,7 +57,7 @@ export function CatalogGrid({ categoryId, onProductAdded }: CatalogGridProps) {
   }
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <div className="divide-y divide-border">
       {products.map((item) => (
         <ProductCard key={item.product.id} product={item} onAdded={onProductAdded} />
       ))}

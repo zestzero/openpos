@@ -73,7 +73,7 @@ export async function printReceiptViaWebUSB(receipt: ReceiptSnapshot) {
 
 export function printReceiptViaDialog(receipt: ReceiptSnapshot) {
   const win = window.open('', '_blank', 'width=380,height=640')
-  if (!win) return
+  if (!win) throw new Error('Receipt print window could not open')
   win.document.write(`<pre style="font: 12px monospace; white-space: pre-wrap;">${buildReceiptText(receipt)}</pre>`)
   win.document.close()
   win.focus()

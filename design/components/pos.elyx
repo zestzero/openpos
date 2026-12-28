@@ -1,0 +1,289 @@
+import "design/assets/icons/Plus.svg" as plusSvg
+import "design/assets/icons/ShoppingCart.svg" as cartSvg
+import "design/tokens/pos.elyx" as t
+
+export small = text {
+  left: 0px,
+  top: 0px,
+  fill: t.palette.muted,
+  contents: "ข้อความ",
+  font-size: 16,
+  font-family: "Sukhumvit Set",
+  font-style: "Medium"
+}
+
+export body = text : small {
+  left: 100px,
+  top: 78px,
+  font-size: 18,
+  font-style: "Semi Bold",
+  fill[0].color: t.palette.ink
+}
+
+export headline = text : body {
+  left: 200px,
+  top: 156px,
+  font-size: 34,
+  font-style: "Bold",
+  letter-spacing: -1%
+}
+
+export money = text : body {
+  left: 300px,
+  top: 250px,
+  contents: "฿179.00",
+  font-size: 22,
+  letter-spacing: -2%
+}
+
+export button = frame {
+  left: 400px,
+  top: 350px,
+  width: 100%,
+  height: 64px,
+  layout: {
+    stack: {justify-content: .center, align-items: .center, item-gap: 8px}
+  },
+  fill: t.palette.ink,
+  corner-radius: 32px,
+  children: label,
+
+  label = text : body {
+    contents: "ดำเนินการต่อ",
+    font-size: 20,
+    font-style: "Bold",
+    fill[0].color: t.palette.paper
+  }
+}
+
+export outline = frame : button {
+  left: 500px,
+  top: 475px,
+  height: 54px,
+  border[0].color: t.palette.rule,
+  fill[0].color: t.palette.paper,
+
+  label {
+    fill[0].color: t.palette.ink,
+    font-size: 18,
+    font-style: "Semi Bold"
+  }
+}
+
+export footer = frame {
+  left: 600px,
+  top: 590px,
+  width: 390px,
+  height: 102px,
+  layout: {stack: {direction: .column}},
+  fill: t.palette.paper,
+  border: {color: t.palette.rule, sides: .top},
+  padding: [14px, 20px, 24px],
+  children: action,
+
+  action = frame : button {}
+}
+
+export mast = frame {
+  left: 1090px,
+  top: 755px,
+  width: 350px,
+  height: 72px,
+  children: [mark, identity, step, a, b, c, d],
+
+  identity = text : body {
+    left: 42px,
+    top: 10px,
+    contents: "OpenPOS",
+    font-style: "Bold"
+  }
+
+  step = text : small {
+    top: 10px,
+    right: 0px,
+    contents: "ขั้นตอน 1 / 4"
+  }
+
+  a = shape {
+    left: 0px,
+    top: 62px,
+    width: 81px,
+    height: 4px,
+    fill: t.palette.ink,
+    type: .rect,
+    corner-radius: 2px
+  }
+
+  b = shape {
+    left: 90px,
+    top: 62px,
+    width: 80px,
+    height: 4px,
+    fill: t.palette.rule,
+    type: .rect,
+    corner-radius: 2px
+  }
+
+  c = shape {
+    left: 180px,
+    top: 62px,
+    width: 80px,
+    height: 4px,
+    fill: t.palette.rule,
+    type: .rect,
+    corner-radius: 2px
+  }
+
+  d = shape {
+    left: 270px,
+    top: 62px,
+    width: 80px,
+    height: 4px,
+    fill: t.palette.rule,
+    type: .rect,
+    corner-radius: 2px
+  }
+
+  mark = frame {
+    left: 0px,
+    top: 6px,
+    width: 32px,
+    height: 32px,
+    layout: {stack: {justify-content: .center, align-items: .center}},
+    fill: t.palette.ink,
+    corner-radius: 9px,
+    children: cartGlyph,
+
+    cartGlyph = asset {
+      width: 17px,
+      height: 17px,
+      fill: t.palette.lime,
+      contents: cartSvg
+    }
+  }
+}
+
+export divider = shape {
+  left: 1540px,
+  top: 900px,
+  width: 100%,
+  height: 1px,
+  fill: t.palette.rule,
+  type: .rect
+}
+
+export add = frame {
+  left: 1740px,
+  top: 990px,
+  width: 48px,
+  height: 48px,
+  layout: {stack: {justify-content: .center, align-items: .center}},
+  fill: t.palette.subtle,
+  corner-radius: 24px,
+  children: glyph,
+
+  glyph = asset {
+    width: 22px,
+    height: 22px,
+    fill: t.palette.ink,
+    contents: plusSvg
+  }
+}
+
+export productRow = frame {
+  left: 1888px,
+  top: 1090px,
+  width: 350px,
+  height: 95px,
+  children: [tile, name, detail, price, action, line],
+
+  tile = frame {
+    left: 0px,
+    top: 15px,
+    width: 64px,
+    height: 64px,
+    fill: t.palette.subtle,
+    corner-radius: 14px
+  }
+
+  name = text : body {
+    left: 78px,
+    top: 17px,
+    contents: "สินค้า"
+  }
+
+  detail = text : small {
+    left: 78px,
+    top: 45px,
+    contents: "ขนาด"
+  }
+
+  price = text : money {
+    top: 33px,
+    right: 62px,
+    font-size: 18
+  }
+
+  action = frame : add {
+    top: 23px,
+    right: 0px
+  }
+
+  line = shape : divider {
+    top: 94px
+  }
+}
+
+export key = frame : outline {
+  left: 2338px,
+  top: 1240px,
+  width: 108px,
+  height: 48px,
+  corner-radius: 12px,
+
+  label {
+    contents: "1",
+    font-size: 20
+  }
+}
+
+export back = frame : outline {
+  left: 100px,
+  top: 1336px,
+  width: 104px,
+  height: 48px,
+
+  label {
+    contents: "‹  ย้อนกลับ",
+    font-size: 16
+  }
+}
+
+export quantity = frame {
+  left: 200px,
+  top: 1432px,
+  width: 144px,
+  height: 48px,
+  layout: {stack: {justify-content: .space-between, align-items: .center}},
+  fill: t.palette.paper,
+  border: t.palette.rule,
+  corner-radius: 24px,
+  children: [less, number, more],
+
+  less = frame : key {
+    width: 48px,
+    corner-radius: 24px,
+    fill[0].color: t.palette.subtle,
+
+    label {
+      contents: "−"
+    }
+  }
+
+  number = text : money {
+    contents: "2",
+    font-size: 18
+  }
+
+  more = frame : add {}
+}

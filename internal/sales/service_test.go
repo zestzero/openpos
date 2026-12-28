@@ -365,6 +365,8 @@ func (f *fakeOrderStore) CreatePayment(_ context.Context, arg sqlc.CreatePayment
 	payment.Method = arg.Method
 	payment.TenderedAmount = arg.TenderedAmount
 	payment.ChangeDue = arg.ChangeDue
+	payment.SlipPhoto = arg.SlipPhoto
+	payment.SlipContentType = arg.SlipContentType
 	if f.paymentByOrderID == nil {
 		f.paymentByOrderID = map[string]sqlc.Payment{}
 	}

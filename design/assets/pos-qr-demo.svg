@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" width="198" height="198" shape-rendering="crispEdges">
+  <title>Illustrative QR graphic, not a payment code</title>
+  <path fill="#FEFFF9" d="M0 0h33v33H0z"/>
+  <g fill="#1B2118">
+    <path fill-rule="evenodd" d="M3 3h7v7H3zM4 4v5h5V4zM23 3h7v7h-7zM24 4v5h5V4zM3 23h7v7H3zM4 24v5h5v-5z"/>
+    <path d="M5 5h3v3H5zM25 5h3v3h-3zM5 25h3v3H5zM12 3h2v2h3v1h-4v2h-2V5h1zM18 3h2v1h1v3h-2V5h-1zM15 7h2v3h-3V9h1zM18 8h3v2h-1v2h-3v-1h1zM3 12h2v1h2v2H4v1H3zM8 11h2v2H8zM11 11h3v2h1v2h-3v-2h-1zM22 11h3v2h2v2h-2v-1h-3zM27 11h3v2h-3zM3 18h3v2H5v2H3zM6 16h3v-2h2v2h1v2H9v1H7v-1H6zM7 20h3v2H7zM12 19h2v3h1v2h-4v-3h1zM16 17h2v2h2v1h-3v2h-2v-2h1zM22 16h2v2h3v1h-1v3h-2v-2h-2zM28 15h2v4h-1v2h-2v-2h1zM18 22h4v2h-1v3h-2v-3h-1zM23 23h6v6h-6zM11 25h1v2h2v1h-2v2h-1zM14 25h3v2h1v2h2v1h-4v-2h-2zM22 29h2v1h-2zM29 22h1v2h-1z"/>
+    <path fill="#FEFFF9" d="M24 24h4v4h-4z"/><path d="M25 25h2v2h-2z"/>
+  </g>
+</svg>

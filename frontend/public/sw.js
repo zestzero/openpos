@@ -1,4 +1,4 @@
-const CACHE_NAME = 'openpos-shell-v1'
+const CACHE_NAME = 'openpos-shell-v2'
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -18,7 +18,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return
 
   const url = new URL(event.request.url)
-  if (url.origin !== self.location.origin) return
+  if (url.origin !== self.location.origin || url.pathname.endsWith('/transfer-slip') || event.request.cache === 'no-store') return
 
   event.respondWith(
     fetch(event.request)

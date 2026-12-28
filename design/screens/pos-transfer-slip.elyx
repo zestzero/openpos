@@ -1,0 +1,283 @@
+import "design/assets/icons/Plus.svg" as plusSvg
+import "design/assets/icons/Check.svg" as checkSvg
+import "design/tokens/pos.elyx" as t
+import "design/components/pos.elyx" as ui
+
+export uploadSlip = frame {
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  height: 800px,
+  fill: t.palette.canvas,
+  overflow: .clip,
+  children: [header, title, desc, backBtn, due, evidence, guidance, dock],
+
+  header = frame : ui.mast {
+    left: 20px,
+    top: 12px,
+
+    c {
+      fill[0].color: t.palette.ink
+    }
+
+    b {
+      fill[0].color: t.palette.ink
+    }
+
+    step {
+      contents: "ขั้นตอน 3 / 4"
+    }
+  }
+
+  title = text : ui.headline {
+    left: 20px,
+    top: 103px,
+    contents: "แนบรูปสลิป"
+  }
+
+  desc = text : ui.small {
+    left: 20px,
+    top: 148px,
+    contents: "ใช้รูปสลิปจากแอปธนาคารของลูกค้า"
+  }
+
+  backBtn = frame : ui.back {
+    top: 112px,
+    right: 20px
+  }
+
+  due = frame {
+    left: 20px,
+    top: 191px,
+    width: 350px,
+    height: 60px,
+    layout: {stack: {justify-content: .space-between, align-items: .center}},
+    fill: t.palette.softLime,
+    corner-radius: 14px,
+    padding: [0px, 16px],
+    children: [label, price],
+
+    label = text : ui.body {
+      contents: "ยอดที่ต้องชำระ"
+    }
+
+    price = text : ui.money {
+      font-size: 25
+    }
+  }
+
+  evidence = frame {
+    left: 20px,
+    top: 275px,
+    width: 350px,
+    height: 276px,
+    layout: {stack: {direction: .column, align-items: .center, item-gap: 8px}},
+    fill: t.palette.paper,
+    border: t.palette.rule,
+    corner-radius: 24px,
+    padding: [24px, 20px],
+    children: [mark, heading, hint, choose, status],
+
+    mark = frame {
+      width: 56px,
+      height: 56px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: t.palette.subtle,
+      corner-radius: 15px,
+      children: glyph,
+
+      glyph = asset {
+        width: 26px,
+        height: 26px,
+        fill: t.palette.ink,
+        contents: plusSvg
+      }
+    }
+
+    heading = text : ui.body {
+      contents: "ยังไม่ได้แนบรูป",
+      font-size: 22,
+      font-style: "Bold"
+    }
+
+    hint = text : ui.small {
+      contents: "ถ่ายรูปสลิปหรือเลือกจากเครื่อง"
+    }
+
+    choose = frame : ui.button {
+      height: 52px,
+
+      label {
+        contents: "ถ่ายรูปหรือเลือกรูป",
+        font-size: 18
+      }
+    }
+
+    status = text : ui.small {
+      contents: "แนบรูป 1 รูปเพื่อเริ่มตรวจสอบ"
+    }
+  }
+
+  guidance = frame {
+    left: 20px,
+    top: 576px,
+    width: 350px,
+    height: 92px,
+    fill: t.palette.subtle,
+    corner-radius: 16px,
+    children: [heading, hint],
+
+    heading = text : ui.body {
+      left: 16px,
+      top: 13px,
+      contents: "ให้เห็นข้อมูลในสลิปครบ"
+    }
+
+    hint = text : ui.small {
+      left: 16px,
+      top: 42px,
+      width: 318px,
+      contents: "ยอดโอน ชื่อผู้รับ และเลขอ้างอิงต้องอ่านได้"
+    }
+  }
+
+  dock = frame : ui.footer {
+    top: 698px,
+
+    action {
+      fill[0].color: t.palette.subtle,
+
+      label {
+        fill[0].color: t.palette.muted,
+        contents: "ตรวจสอบการโอน"
+      }
+    }
+  }
+}
+
+export slipAttached = frame : uploadSlip {
+  left: 480px,
+  top: 0px,
+
+  dock {
+    action {
+      fill[0].color: t.palette.ink,
+
+      label {
+        fill[0].color: t.palette.paper
+      }
+    }
+  }
+
+  evidence {
+    choose {
+      border[0].color: t.palette.rule,
+      fill[0].color: t.palette.paper,
+
+      label {
+        fill[0].color: t.palette.ink,
+        contents: "เปลี่ยนรูป"
+      }
+    }
+
+    mark {
+      fill[0].color: t.palette.softLime,
+
+      glyph {
+        fill[0].color: t.palette.green,
+        contents: checkSvg
+      }
+    }
+
+    status {
+      contents: "ยังไม่ได้ตรวจสอบยอดโอน"
+    }
+
+    hint {
+      contents: "slip-0042.jpg"
+    }
+
+    heading {
+      contents: "แนบรูปแล้ว"
+    }
+  }
+
+  guidance {
+    hint {
+      contents: "ตรวจยอดเงินและผู้รับจากหลักฐานการโอน"
+    }
+
+    heading {
+      contents: "ตรวจสอบก่อนปิดการขาย"
+    }
+  }
+}
+
+transferChecking = frame : slipAttached {
+  left: 960px,
+  top: 0px,
+
+  dock {
+    action {
+      fill[0].color: t.palette.subtle,
+
+      label {
+        fill[0].color: t.palette.muted,
+        contents: "กำลังตรวจสอบ…"
+      }
+    }
+  }
+
+  evidence {
+    choose {
+      display: .hidden
+    }
+
+    status {
+      contents: "กำลังตรวจสอบการโอน"
+    }
+  }
+
+  guidance {
+    hint {
+      contents: "รอผลตรวจสอบก่อนออกใบเสร็จ"
+    }
+
+    heading {
+      contents: "ยังไม่ได้ปิดการขาย"
+    }
+  }
+}
+
+transferRetry = frame : slipAttached {
+  left: 1440px,
+  top: 0px,
+
+  guidance {
+    fill[0].color: t.palette.amberPaper,
+
+    hint {
+      fill[0].color: t.palette.amberInk,
+      contents: "เช็กยอดและผู้รับ หรือแนบรูปที่ชัดขึ้น"
+    }
+
+    heading {
+      fill[0].color: t.palette.amberInk,
+      contents: "ตรวจสอบสลิปอีกครั้ง"
+    }
+  }
+
+  dock {
+    action {
+      label {
+        contents: "ตรวจสอบอีกครั้ง"
+      }
+    }
+  }
+
+  evidence {
+    status {
+      contents: "ยังยืนยันการโอนไม่ได้"
+    }
+  }
+}

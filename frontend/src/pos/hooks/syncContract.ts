@@ -13,6 +13,7 @@ export type SyncOrderPayload = {
   payment: {
     method: QueuedOrder['paymentMethod']
     tendered_amount: number
+    transfer_slip?: string
   }
 }
 
@@ -29,7 +30,7 @@ export type SyncOrdersResponse = {
   processed: number
   succeeded: number
   failed: number
-  errors: SyncErrorPayload[]
+  errors: SyncErrorPayload[] | null
 }
 
 const BASE_RETRY_DELAY_MS = 2000
@@ -48,13 +49,14 @@ export function buildSyncOrdersRequest(orders: QueuedOrder[]): SyncOrdersRequest
       payment: {
         method: order.paymentMethod,
         tendered_amount: order.tenderedAmount,
+        ...(order.transferSlip ? { transfer_slip: order.transferSlip.photo } : {}),
       },
     })),
   }
 }
 
-export function collectFailedClientUUIDs(errors: SyncErrorPayload[]): Map<string, string> {
-  return new Map(errors.map(error => [error.client_uuid, error.error]))
+export function collectFailedClientUUIDs(errors: SyncErrorPayload[] | null): Map<string, string> {
+  return new Map((errors ?? []).map(error => [error.client_uuid, error.error]))
 }
 
 export function deriveSyncSnapshot(queuedOrders: Pick<QueuedOrder, 'status'>[], existing?: SyncState | null): SyncState {
