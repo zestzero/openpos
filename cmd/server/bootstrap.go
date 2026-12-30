@@ -18,9 +18,9 @@ import (
 	"github.com/zestzero/openpos/internal/auth"
 	"github.com/zestzero/openpos/internal/catalog"
 	"github.com/zestzero/openpos/internal/config"
+	"github.com/zestzero/openpos/internal/dashboard"
 	"github.com/zestzero/openpos/internal/inventory"
 	appmiddleware "github.com/zestzero/openpos/internal/middleware"
-	"github.com/zestzero/openpos/internal/dashboard"
 	"github.com/zestzero/openpos/internal/reporting"
 	"github.com/zestzero/openpos/internal/sales"
 )

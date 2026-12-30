@@ -50,16 +50,16 @@ type TrendSummary struct {
 }
 
 type PaymentMethodSummary struct {
-	Method            string `json:"method"`
-	TotalSatang       int64  `json:"total_satang"`
-	TransactionCount  int64  `json:"transaction_count"`
-	SharePct          int    `json:"share_pct"`
+	Method           string `json:"method"`
+	TotalSatang      int64  `json:"total_satang"`
+	TransactionCount int64  `json:"transaction_count"`
+	SharePct         int    `json:"share_pct"`
 }
 
 type TodaySummary struct {
-	TotalSatang       int64                  `json:"total_satang"`
-	TransactionCount  int64                  `json:"transaction_count"`
-	Methods           []PaymentMethodSummary `json:"methods"`
+	TotalSatang      int64                  `json:"total_satang"`
+	TransactionCount int64                  `json:"transaction_count"`
+	Methods          []PaymentMethodSummary `json:"methods"`
 }
 
 type RecentTransaction struct {
@@ -71,11 +71,11 @@ type RecentTransaction struct {
 }
 
 type StockAttentionItem struct {
-	VariantID   string `json:"variant_id"`
-	Label       string `json:"label"`
-	SKU         string `json:"sku"`
-	StockLevel  int64  `json:"stock_level"`
-	Status      string `json:"status"`
+	VariantID  string `json:"variant_id"`
+	Label      string `json:"label"`
+	SKU        string `json:"sku"`
+	StockLevel int64  `json:"stock_level"`
+	Status     string `json:"status"`
 }
 
 type StockAttentionSummary struct {
@@ -85,10 +85,10 @@ type StockAttentionSummary struct {
 }
 
 type Summary struct {
-	Trend               TrendSummary            `json:"trend"`
-	Today               TodaySummary            `json:"today"`
-	RecentTransactions  []RecentTransaction     `json:"recent_transactions"`
-	StockAttention      StockAttentionSummary   `json:"stock_attention"`
+	Trend              TrendSummary          `json:"trend"`
+	Today              TodaySummary          `json:"today"`
+	RecentTransactions []RecentTransaction   `json:"recent_transactions"`
+	StockAttention     StockAttentionSummary `json:"stock_attention"`
 }
 
 func utcDayBounds(day time.Time) (start time.Time, end time.Time) {

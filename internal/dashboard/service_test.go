@@ -104,16 +104,16 @@ func TestHandlerSummaryEndpoint(t *testing.T) {
 }
 
 type fakeDashboardQueries struct {
-	dailySales       []sqlc.ListDailyPaidSalesInRangeRow
-	dailySalesErr    error
-	methodTotals     []sqlc.ListPaymentTotalsByMethodInRangeRow
-	methodTotalsErr  error
-	recent           []sqlc.ListRecentPaidOrdersInRangeRow
-	recentErr        error
-	stockItems       []sqlc.ListStockAttentionVariantsRow
-	stockItemsErr    error
-	stockCounts      sqlc.CountStockAttentionRow
-	stockCountsErr   error
+	dailySales      []sqlc.ListDailyPaidSalesInRangeRow
+	dailySalesErr   error
+	methodTotals    []sqlc.ListPaymentTotalsByMethodInRangeRow
+	methodTotalsErr error
+	recent          []sqlc.ListRecentPaidOrdersInRangeRow
+	recentErr       error
+	stockItems      []sqlc.ListStockAttentionVariantsRow
+	stockItemsErr   error
+	stockCounts     sqlc.CountStockAttentionRow
+	stockCountsErr  error
 }
 
 func (f *fakeDashboardQueries) ListDailyPaidSalesInRange(ctx context.Context, arg sqlc.ListDailyPaidSalesInRangeParams) ([]sqlc.ListDailyPaidSalesInRangeRow, error) {
