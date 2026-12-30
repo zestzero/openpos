@@ -20,6 +20,7 @@ import (
 	"github.com/zestzero/openpos/internal/config"
 	"github.com/zestzero/openpos/internal/inventory"
 	appmiddleware "github.com/zestzero/openpos/internal/middleware"
+	"github.com/zestzero/openpos/internal/dashboard"
 	"github.com/zestzero/openpos/internal/reporting"
 	"github.com/zestzero/openpos/internal/sales"
 )
@@ -128,9 +129,12 @@ func buildRouter(cfg *config.Config, pool *pgxpool.Pool) chi.Router {
 
 	reportingService := reporting.NewService(sqlc.New(pool))
 	reportingHandler := reporting.NewHandler(reportingService)
+	dashboardService := dashboard.NewService(sqlc.New(pool))
+	dashboardHandler := dashboard.NewHandler(dashboardService)
 	protected.Group(func(r chi.Router) {
 		r.Use(appmiddleware.RequireRole("owner"))
 		r.Mount("/reports", reportingHandler.Routes())
+		r.Mount("/dashboard", dashboardHandler.Routes())
 		r.Mount("/users", authHandler.UsersRouter())
 	})
 

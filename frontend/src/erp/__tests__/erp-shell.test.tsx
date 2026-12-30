@@ -58,24 +58,24 @@ describe('ERP shell', () => {
     routerMocks.useRouterState.mockReturnValue('/erp')
   })
 
-  it('renders the desktop navigation and utility bar', () => {
+  it('renders the sidebar shell and workspace outlet', () => {
     render(
       <ErpLayout>
         <div>Outlet content</div>
       </ErpLayout>,
     )
 
-    expect(screen.getByText('OpenPOS ERP')).toBeInTheDocument()
-    expect(screen.getByText('Management shell')).toBeInTheDocument()
-    expect(screen.getByPlaceholderText('Search products, variants, reports')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'POS' })).toHaveAttribute('href', '/pos')
+    expect(screen.getByText('OpenPOS')).toBeInTheDocument()
+    expect(screen.queryByText('Management shell')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open POS' })).toHaveAttribute('href', '/pos')
+    expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
     expect(screen.getByText('Outlet content')).toBeInTheDocument()
   })
 
   it('keeps the persistent left navigation visible', () => {
     render(<ErpNav />)
 
-    expect(screen.getByText('Owner access only')).toBeInTheDocument()
+    expect(screen.getByText('Owner')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/erp')
     expect(screen.getByRole('link', { name: 'Products' })).toHaveAttribute('href', '/erp/products')
     expect(screen.getByRole('link', { name: 'Categories' })).toHaveAttribute('href', '/erp/categories')
