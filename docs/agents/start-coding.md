@@ -1,293 +1,176 @@
-# Start coding OpenPOS (agent workflow)
+# OpenPOS development reference
 
-This is the boot playbook for an agent (or developer) joining the repo. Follow it in order; skip steps only when the environment is already warm.
+[AGENTS.md](../../AGENTS.md) is the entry point. Use individual sections below as needed.
 
-## 0. What this repo is
+[SQL](#migrations-and-sqlc) · [Routes](#routes) · [Frontend](#frontend) · [Go](#go-endpoints) · [Offline sync](#offline-sync) · [Local setup](#local-setup) · [Graph tools](#mcp-tools-code-review-graph)
 
-OpenPOS is a retail **POS + ERP** system:
+## Migrations and sqlc
 
-- **POS** (`frontend/src/pos/`, `/pos`): phone-first cashier flow — catalog, scan, cart, cash/PromptPay, receipt, offline queue
-- **ERP** (`frontend/src/erp/`, `/erp`): owner backoffice — products, categories, inventory, reports, users
-- **API** (`cmd/server`, `internal/*`): Go JSON API over PostgreSQL
-- **Offline**: Dexie/IndexedDB + handwritten service worker; sync sends **deltas**, not absolute state
+1. For a schema change, run `migrate create -ext sql -dir db/migrations -seq {name}` with a descriptive name. Write both `.up.sql` and `.down.sql`. Apply the new migration to local PostgreSQL with `mise run migrate`. Production migrations move forward only.
+2. Edit [db/queries/{domain}.sql](../../db/queries/) with sqlc annotations such as `-- name: GetOrder :one`. Use `:many`, `:exec` or `:execresult` as appropriate. A query-only edit needs no new migration.
+3. Run `mise run sqlc` after changing queries or their schema. Review changes in [db/sqlc/](../../db/sqlc/) alongside the SQL. Never edit generated files by hand.
+4. Run `go test ./...`. For sales changes, check inventory movements and historical reporting against the order item snapshots.
 
-Core promise: a cashier can complete a paid sale without internet, then reconcile later.
+## Routes
 
-## 1. Mandatory reading (≈10 minutes)
+1. Define the TanStack route in [frontend/src/routes/](../../frontend/src/routes/). Match the parent and `beforeLoad` access guard of a sibling route. Check [root redirects](../../frontend/src/routes/__root.tsx) for login and role changes.
+2. Import the route and add it to the correct parent's children in [routeTree.gen.ts](../../frontend/src/routeTree.gen.ts). The tree is hand-maintained. [Vite](../../frontend/vite.config.ts) has no router plugin to register files automatically.
+3. For POS, follow [PRODUCT.md](../../PRODUCT.md). Keep selling easy to reach and preserve the current order across navigation. For visual changes, also follow [DESIGN.md](../../DESIGN.md).
+4. Cover direct navigation and redirects in [route tests](../../frontend/src/routes/__tests__/). Run `pnpm --dir frontend test -- --run` and `pnpm --dir frontend build`.
 
-Read these before writing code. Prefer vocabulary from `CONTEXT.md` over synonyms.
+## Frontend
 
-| Order | File | Why |
-|------:|------|-----|
-| 1 | `CONTEXT.md` | Domain language + non-negotiable data rules |
-| 2 | `AGENTS.md` | Stack, layout, sqlc/migration/frontend conventions |
-| 3 | `PRODUCT.md` | Frontline UX principles (POS especially) |
-| 4 | This file | Boot, change recipes, landmines |
-| 5 | Area-specific paths in §5 | Only the slice you are changing |
+- Keep route files thin. Put React function components in [pos/](../../frontend/src/pos/) or [erp/](../../frontend/src/erp/), shared hooks in [hooks/](../../frontend/src/hooks/) and API clients in [lib/](../../frontend/src/lib/).
+- Use TanStack Query for server state and strict TypeScript types matching Go JSON responses. Use [formatCurrency](../../frontend/src/lib/formatCurrency.ts) to display satang as Thai baht.
+- Use [shadcn/ui primitives](../../frontend/src/components/ui/) instead of direct Radix imports. Define Tailwind v4 theme tokens in CSS with `@theme`.
+- Keep POS wording short and Thai by default, with an English fallback. Use [POS copy](../../frontend/src/pos/lib/copy.ts), [product rules](../../PRODUCT.md) and the [design system](../../DESIGN.md).
+- Add Vitest coverage near the feature. Run `pnpm --dir frontend test -- --run` and `pnpm --dir frontend build` for UI, type or contract changes.
 
-Optional deeper context:
+## Go endpoints
 
-- `docs/repo-understanding.md` — flows and “where to start” by feature
-- `.planning/codebase/*.md` — structured codebase map
-- `DESIGN.md` — UI tokens/patterns when touching presentation
+1. Put application logic under `internal/{domain}/`. Use a lowercase singular package name. Inject dependencies through constructors and call other domain services directly in process.
+2. For persistence changes, follow [Migrations and sqlc](#migrations-and-sqlc). Pass `context.Context` first to services and database calls. Return errors with operation context and `%w` rather than panicking.
+3. Use chi and `encoding/json` in `handler.go`. Follow existing HTTP status conventions. Mount the domain router in [bootstrap.go](../../cmd/server/bootstrap.go). Check JWT and role middleware there as well as frontend guards when changing access.
+4. Add table-driven service tests and `httptest` handler tests. Format with `gofmt`, then run `go vet ./...`, `go test ./...` and `go build ./cmd/server`.
 
-Domain/ADR consumption rules: `docs/agents/domain.md`.
+## Offline sync
 
-## 2. Non-negotiable rules (fail the change if violated)
+- **Orders** — The [root route](../../frontend/src/routes/__root.tsx) mounts `PosOrderSync` for `/pos` and paths starting with `/pos/`. It calls `useSync('orders')`. A cashier can sync paid orders without opening inventory.
+- **Stock adjustments** — The [inventory route](../../frontend/src/routes/pos.inventory.tsx) calls `useSync('adjustments')`.
+- [useSync.ts](../../frontend/src/pos/hooks/useSync.ts) runs the selected queue when online. Check [order payloads](../../frontend/src/pos/hooks/syncContract.ts) against [POST /api/orders/sync](../../internal/sales/handler.go) and [adjustment payloads](../../frontend/src/lib/api.ts) against [POST /api/inventory/sync](../../internal/inventory/handler.go).
+- Trace persistence from [Dexie](../../frontend/src/lib/db.ts) through [useOfflineOrders](../../frontend/src/pos/hooks/useOfflineOrders.ts) or [useOfflineAdjustments](../../frontend/src/pos/hooks/useOfflineAdjustments.ts). For offline page loads, check the [service worker](../../frontend/public/sw.js) and its cached navigation fallback.
+- Test online success, offline queueing and retry after reconnect. Verify the same client UUID cannot duplicate a sale and stock changes remain deltas. Run `mise run test` for both client and server.
 
-1. **Product → Variant** — never sell or stock a flat product; Variant is the SKU/barcode unit
-2. **Ledger stock** — no mutable `quantity` column; stock = `SUM(quantity_change)` on `inventory_ledger`
-3. **Delta sync** — offline sync sends operations, never “set stock to N”
-4. **Integer money** — satang/cents as `BIGINT` / `number` end-to-end; format only at display
-5. **Sale snapshots** — order items keep sale-time price/cost for reporting history
-6. **Client UUIDs** — offline orders use stable client-generated IDs for idempotent sync
+## Local setup
 
-## 3. Environment bootstrap
+Use this section when you need a running app. [mise.toml](../../mise.toml) defines tool versions, local environment defaults and tasks.
 
-Tool versions and tasks live in `mise.toml` (Go `1.26.2`, Node `20`, pnpm `10`). Prefer mise over ad-hoc installs.
+1. Install the configured tools with `mise install`.
+2. Start local PostgreSQL with `mise run db` (Podman Compose) or `docker compose up -d db` (Docker Compose).
+3. Run `mise run migrate` against your local `DATABASE_URL`.
+4. Run `mise run dev` for the API and Vite together, or use `mise run backend` and `mise run frontend` in separate terminals.
+5. Check `curl -s http://localhost:8080/health` and open [the login page](http://localhost:5173/login). For a local test owner, see the [registration example](../../README.md#verify-setup).
 
-### First-time local stack
+Use an explicit `JWT_SECRET` outside local development. Check [server configuration](../../internal/config/config.go) for environment defaults and [README.md](../../README.md#quick-start) for the Docker stack.
 
-```bash
-# Install tool versions from mise.toml
-mise install
+## Exploration tools
 
-# Start PostgreSQL (podman or docker compose — both work if compose is available)
-mise run db
-# equivalent: podman compose up -d db   OR   docker compose up -d db
+If the graph MCP is unavailable, use targeted reads of the paths in the [task map](../../AGENTS.md#where-to-work) and [repository guide](../repo-understanding.md).
 
-# Apply migrations
-mise run migrate
+<!-- code-review-graph MCP tools -->
+## MCP Tools: code-review-graph
 
-# Optional: regenerate sqlc after editing db/queries/*.sql
-mise run sqlc
+**IMPORTANT: This project has a knowledge graph. ALWAYS use the
+code-review-graph MCP tools BEFORE using Grep/Glob/Read to explore
+the codebase.** The graph is faster, cheaper (fewer tokens), and gives
+you structural context (callers, dependents, test coverage) that file
+scanning cannot.
 
-# Run API + Vite together
-mise run dev
-```
+### Why Use the Code-Review-Graph
 
-Separate processes:
+The codebase has both frontend and backend components with complex interdependencies:
 
-```bash
-mise run backend    # Go API on :8080
-mise run frontend   # Vite on :5173 (host 0.0.0.0)
-```
+- **Frontend**: React components, hooks, routes, API clients, service workers
+- **Backend**: Go services, handlers, database queries, migrations
+- **Offline**: IndexedDB syncing, delta operations, service workers
 
-Default env (also set by mise):
+Blindly exploring with `grep` or `glob` leads to:
 
-| Variable | Typical local value |
-|----------|---------------------|
-| `DATABASE_URL` | `postgres://openpos:openpos@localhost:5432/openpos?sslmode=disable` |
-| `JWT_SECRET` | `dev-secret-change-in-production` |
-| `PORT` | `8080` |
-| `FRONTEND_ORIGIN` | `http://localhost:5173` (CORS; also allows `:4173`) |
-| `VITE_API_URL` | unset → frontend defaults to `http://localhost:8080` |
+1. **Token waste**: Reading entire files when you only need a function signature
+2. **Missed context**: Manual scanning misses indirect dependencies (e.g., a handler that calls a service)
+3. **Incomplete impact analysis**: You might fix a bug in one place but miss 5 other call sites
+4. **Broken tests**: Changes that look local can affect distant tests you didn't know existed
+5. **Architecture blindness**: No visibility into which code communities are tightly coupled
 
-### Smoke checks
+The graph solves all of this by pre-computing:
 
-```bash
-curl -s http://localhost:8080/health
-# {"status":"ok"}
+- **Call graphs**: Who calls what, and in what order (flows)
+- **Import chains**: Dependency relationships across files and packages
+- **Test coverage**: Which tests exercise which code (critical for ensuring changes don't break things)
+- **Communities**: Logical groupings of related code (helps you understand architecture)
+- **Hotspots**: Hub nodes with high connectivity (changes here have wide blast radius)
+- **Bridge nodes**: Code that sits between communities (critical for stability)
 
-# Prefer registering a fresh owner — do not rely on the migration seed admin
-curl -s -X POST http://localhost:8080/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"email":"owner@example.com","password":"test1234","name":"Owner"}'
-```
+### When to use graph tools FIRST
 
-Frontend: open `http://localhost:5173/login`.
+- **Exploring code**: `semantic_search_nodes` or `query_graph` instead of Grep
+  - Example: Looking for where authentication is handled? Search for "auth" nodes instead of grepping
+  - Much faster and returns structured relationships, not just raw text matches
+- **Understanding impact**: `get_impact_radius` instead of manually tracing imports
+  - Example: You changed a service function. How many call sites are affected? The graph tells you immediately
+- **Code review**: `detect_changes` + `get_review_context` instead of reading entire files
+  - Example: A PR changes 5 files. Instead of reading all 5, the graph shows what actually changed and what depends on it
+- **Finding relationships**: `query_graph` with callers_of/callees_of/imports_of/tests_for
+  - Example: Finding who calls a function? Don't manually search — use callers_of
+- **Architecture questions**: `get_architecture_overview` + `list_communities`
+  - Example: "How is the auth flow structured?" The graph shows the full execution path with call chains
+- **Refactoring**: `refactor_tool` mode="rename" or mode="dead_code"
+  - Example: Renaming a function? Preview shows every location that needs updating
+- **Debugging**: `traverse_graph` to understand code flow around an error
+  - Example: "This API call fails, what calls it and what does it call?" Traverse the graph to see the context
 
-### Full Docker (API + DB)
+Fall back to Grep/Glob/Read **only** when the graph doesn't cover what you need (e.g., searching raw text patterns).
 
-```bash
-docker compose up -d
-docker compose logs -f app
-```
+### Key Tools
 
-Migrations run on app startup in that path. Compose may omit `JWT_SECRET` (server falls back to an insecure default) — fine for local, not for shared environments.
+| Tool | Use when | Example |
+|------|----------|---------|
+| `detect_changes` | Reviewing code changes — gives risk-scored analysis | PR review: what changed and what's the blast radius? |
+| `get_review_context` | Need source snippets for review — token-efficient | Showing snippets alongside impact analysis |
+| `get_impact_radius` | Understanding blast radius of a change | Changing inventory ledger logic → what calls this? |
+| `get_affected_flows` | Finding which execution paths are impacted | Changed product service → which user flows break? |
+| `query_graph` | Tracing callers, callees, imports, tests, dependencies | Find all tests for a handler, all handlers in a service |
+| `semantic_search_nodes` | Finding functions/classes by name or keyword | Search "sync" to find offline sync logic |
+| `get_architecture_overview` | Understanding high-level codebase structure | Visualize frontend vs backend structure |
+| `list_communities` | Finding logical code groupings | Which files belong together? |
+| `get_hub_nodes_tool` | Finding architectural hotspots | Which functions have the most dependencies? |
+| `get_bridge_nodes_tool` | Finding code that connects communities | Which functions sit between frontend/backend? |
+| `refactor_tool` (rename) | Planning renames with full-codebase awareness | Rename function, preview all locations that need updating |
+| `refactor_tool` (dead_code) | Finding unused functions and classes | What code can safely be deleted? |
+| `traverse_graph` | Free-form exploration from a starting point | "Start from this error handler, what does it call?" |
 
-## 4. Mental model
+### Workflow Patterns
 
-```text
-Browser SPA (Vite + React 19 + TanStack Router/Query)
-  POS shell ────────────── ERP shell
-       │                      │
-       └──────────┬───────────┘
-                  ▼
-         Go chi HTTP API (/api)
-    auth | catalog | inventory | sales | reporting | users
-                  │
-                  ▼
-         sqlc ← db/queries/*.sql
-                  │
-                  ▼
-            PostgreSQL (db/migrations)
-```
+#### Pattern 1: Code Review
+1. Run `detect_changes` to see what changed and impact score
+2. Run `get_review_context` to get risk-scored review guidance
+3. Use `get_affected_flows` to see which user flows are impacted
+4. Use `query_graph` pattern="tests_for" to verify test coverage
 
-Wiring lives in `cmd/server/bootstrap.go`:
+#### Pattern 2: Understanding a Feature
+1. Use `semantic_search_nodes` to find main entry point (e.g., handler or component)
+2. Use `query_graph` pattern="callees_of" to see what it calls
+3. Use `get_flow_tool` to understand the full execution path
+4. Use `get_affected_flows` to see which other features depend on this code
 
-- Public: `GET /health`, `/api/auth/*`
-- JWT-protected: `/api/catalog`, `/api/inventory`, `/api/orders`, `/api/reports`
-- Owner-only middleware today: `/api/users`
-- Static uploads: `/uploads/*`
+#### Pattern 3: Debugging a Bug
+1. Use `semantic_search_nodes` to find the buggy function
+2. Use `query_graph` pattern="callers_of" to see who calls it
+3. Use `query_graph` pattern="tests_for" to see tests that exercise it
+4. Use `traverse_graph` with the bug location to understand context
 
-Domains call each other **in-process** (e.g. sales → inventory). Do not add internal HTTP between packages.
+#### Pattern 4: Making a Safe Change
+1. Run `get_impact_radius` to see direct and indirect impacts
+2. Use `query_graph` pattern="tests_for" to ensure you have test coverage
+3. Run `detect_changes` to get a risk assessment before committing
+4. Use `refactor_tool` mode="rename" if renaming code
 
-Offline path (POS): Dexie queues (`frontend/src/lib/db.ts`) → `useOfflineOrders` / `useOfflineAdjustments` → sync contracts → `POST /api/orders/sync` and `POST /api/inventory/sync`.
+#### Pattern 5: Architectural Questions
+1. Run `get_architecture_overview` to see community structure
+2. Use `list_communities` to find related code groups
+3. Use `get_surprising_connections_tool` to find unexpected cross-community coupling
+4. Use `get_bridge_nodes_tool` to find critical connection points
 
-## 5. Where to change what
+### Graph Maintenance
 
-| Change type | Start here |
-|-------------|------------|
-| Schema | `db/migrations/` (paired `.up.sql` + `.down.sql`) then `db/queries/` + `mise run sqlc` |
-| API behavior | `internal/{domain}/service.go` then `handler.go`; mount only via `cmd/server/bootstrap.go` |
-| POS UX / offline | `frontend/src/pos/`, `frontend/src/routes/pos*.tsx`, `frontend/src/lib/db.ts` |
-| ERP UX | `frontend/src/erp/`, `frontend/src/routes/erp*.tsx`, `frontend/src/lib/erp-api.ts` |
-| Auth / RBAC | `internal/auth/`, `internal/middleware/auth.go`, `frontend/src/lib/auth.ts`, `frontend/src/hooks/useRbac.ts`, route `beforeLoad` |
-| Money display | `frontend/src/lib/formatCurrency.ts` — never invent a second formatter |
-| UI primitives | `frontend/src/components/ui/` (shadcn); do not import `@radix-ui/*` from feature code |
-
-Route tree is **hand-maintained** in `frontend/src/routeTree.gen.ts` (router plugin is not enabled in Vite). New route files under `frontend/src/routes/` must be wired into that tree or they will not load.
-
-## 6. Standard change recipes
-
-### A. Backend vertical slice (new or changed endpoint)
-
-1. Decide domain package under `internal/{auth|catalog|inventory|sales|reporting}/`
-2. If persistence changes: migration → `db/queries/{domain}.sql` → `mise run sqlc`
-3. Implement service logic with `context.Context` first; wrap errors with `%w`
-4. Expose handler JSON; use existing status conventions (400/401/403/404/500)
-5. Mount route in the domain router; ensure bootstrap auth group is correct
-6. Add/extend table-driven Go tests next to the package
-7. Run `go test ./...` (or `mise run test`)
-
-### B. Frontend feature (POS or ERP)
-
-1. Prefer TanStack Query for server state; do not add `fetch + useState` duplicates
-2. Put UI in `frontend/src/pos/` or `frontend/src/erp/`; keep `routes/*.tsx` thin
-3. Align TypeScript types with Go JSON contracts
-4. Store money as integers; format with project helpers
-5. For POS copy, use `frontend/src/pos/lib/copy.ts` and keep Thai-default / plain language (`PRODUCT.md`)
-6. Add Vitest coverage under `__tests__/` near the feature
-7. Run `pnpm --dir frontend test -- --run` and `pnpm --dir frontend build` when touching types/routes
-
-### C. Offline / sync change
-
-1. Read `frontend/src/pos/hooks/syncContract.ts`, `useOfflineOrders.ts`, `useOfflineAdjustments.ts`, `useSync.ts`
-2. Preserve client UUID idempotency and delta semantics
-3. Mirror any new sync payload fields in `internal/sales` / `internal/inventory` sync handlers
-4. Test both online success and queued offline paths
-
-### D. sqlc / migration discipline
+The graph auto-updates on file changes. But if you need to manually refresh:
 
 ```bash
-# After editing db/queries/*.sql or adding migrations that affect queries:
-mise run migrate
-mise run sqlc
-go test ./...
+# Rebuild the entire graph (slower, but catches everything)
+code-review-graph build --full
+
+# Incremental update (faster, only changed files)
+code-review-graph build --incremental
 ```
 
-Never hand-edit `db/sqlc/`.
-
-## 7. Verification gate (before claiming done)
-
-```bash
-mise run test
-# = go test ./... && pnpm --dir frontend test -- --run
-
-go build -o /tmp/openpos ./cmd/server
-pnpm --dir frontend build   # when TS/routes/UI contracts changed
-```
-
-Change-safety checklist (also in `CONTEXT.md`):
-
-1. Product → Variant preserved?
-2. Ledger-derived inventory preserved?
-3. Integer money preserved?
-4. Offline delta sync / client UUID idempotency preserved?
-5. SQL changes include migration + sqlc together?
-6. Sales changes consider inventory + reporting side effects?
-7. Auth changes update both route guards and middleware?
-8. New frontend routes registered in `routeTree.gen.ts`?
-
-## 8. Exploration tools
-
-Prefer the **code-review-graph** MCP (see `.mcp.json`, `AGENTS.md`, `CLAUDE.md`) before broad Grep:
-
-- `semantic_search_nodes` / `query_graph` — find symbols and callers
-- `get_impact_radius` / `get_affected_flows` — blast radius before edits
-- `detect_changes` / `get_review_context` — review your diff
-- `query_graph` pattern `tests_for` — locate coverage
-
-If the graph MCP is unavailable, fall back to targeted Reads using the paths in §5 and `docs/repo-understanding.md`.
-
-Codebase map refresh: GSD skill `gsd-map-codebase` writes `.planning/codebase/`.
-
-## 9. Issues and agentic task intake
-
-Issues/PRDs are **local markdown**, not GitHub Issues by default:
-
-- PRD: `.scratch/<feature-slug>/PRD.md`
-- Issues: `.scratch/<feature-slug>/issues/<NN>-<slug>.md`
-- Status line uses labels from `docs/agents/triage-labels.md` (`ready-for-agent`, etc.)
-
-Details: `docs/agents/issue-tracker.md`.
-
-Suggested AFK loop for a `ready-for-agent` issue:
-
-1. Read PRD + issue + `CONTEXT.md` vocabulary
-2. Map touch points (§5) and impact (graph or manual)
-3. Implement smallest vertical slice that satisfies the issue
-4. Run verification (§7)
-5. Update issue `Status:` and append a short note under `## Comments`
-6. Commit with imperative message; keep planning/scratch artifacts intentional
-
-GSD skills under `.agents/skills/` (discuss → plan → execute → verify) are available for larger multi-phase work. For a single clear issue, prefer a direct implement + test loop.
-
-## 10. Current landmines (repo evaluation)
-
-Facts agents should not rediscover the hard way:
-
-| Area | Reality |
-|------|---------|
-| README drift | Root `README.md` still mentions older Go and “frontend coming soon”; trust `AGENTS.md` / `mise.toml` / this doc for tooling |
-| Migration seed admin | `000001_init` inserts `admin@openpos.local` — treat as unreliable; use `POST /api/auth/register` |
-| Open registration | Owner register endpoint is public (local/dev friendly; tighten before multi-tenant prod) |
-| RBAC holes | Only `/api/users` is owner-gated in middleware; other `/api/*` accept any valid JWT. UI RBAC is stricter than API |
-| Public cashiers routes | `/api/auth/cashiers` lives on the public auth router — do not assume it is protected |
-| Route tree | `erp.settings*.tsx` exist but may be missing from `routeTree.gen.ts`; always check the generated tree when adding ERP pages |
-| Order auto-sync | `useSync()` is mounted from POS inventory paths; do not assume sales shell always drains the order queue |
-| Dexie catalog tables | `categories` / `variants` tables exist in Dexie schema but are largely unused — no offline catalog cache yet |
-| `internal/database` | Helper package exists; live server uses pool wiring in `bootstrap.go` instead |
-| Money/API clients | Several frontend clients re-read `VITE_API_URL` independently (`api.ts`, `erp-api.ts`, `reporting-api.ts`) — keep defaults consistent |
-| JWT secret defaults | mise vs Go fallback strings differ if env is unset — always set `JWT_SECRET` explicitly in shared envs |
-
-Broader debt notes: `.planning/codebase/CONCERNS.md`.
-
-## 11. Quick command cheat sheet
-
-```bash
-mise install
-mise run db
-mise run migrate
-mise run sqlc
-mise run backend
-mise run frontend
-mise run dev
-mise run test
-
-go test ./internal/sales/...
-pnpm --dir frontend test -- --run
-pnpm --dir frontend lint
-pnpm --dir frontend build
-```
-
-## 12. Definition of ready to code
-
-You are ready when:
-
-- [ ] `CONTEXT.md` rules are clear
-- [ ] Local DB is up and `/health` returns ok
-- [ ] You know which domain folder and frontend surface you will touch
-- [ ] You know how you will verify (package tests at minimum)
-- [ ] You will not violate the six non-negotiable rules in §2
+For large repos, use the MCP tools which handle updates automatically.

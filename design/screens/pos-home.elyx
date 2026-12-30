@@ -1,0 +1,168 @@
+import "design/assets/icons/Boxes.svg" as boxesSvg
+import "design/assets/icons/ShoppingCart.svg" as cartSvg
+import "design/tokens/pos.elyx" as t
+import "design/components/pos.elyx" as ui
+
+export home = frame {
+  left: 0px,
+  top: 0px,
+  width: 390px,
+  height: 800px,
+  fill: t.palette.canvas,
+  overflow: .clip,
+  children: [header, divider, eyebrow, title, hint, startSale, openStock],
+
+  header = frame : ui.mast {
+    left: 20px,
+    top: 12px,
+    height: 48px,
+
+    step {
+      display: .none
+    }
+
+    a {
+      display: .none
+    }
+
+    b {
+      display: .none
+    }
+
+    c {
+      display: .none
+    }
+
+    d {
+      display: .none
+    }
+  }
+
+  divider = shape : ui.divider {
+    left: 20px,
+    top: 75px,
+    width: 350px
+  }
+
+  eyebrow = text : ui.small {
+    left: 20px,
+    top: 148px,
+    contents: "เมนูหลัก"
+  }
+
+  title = text : ui.headline {
+    left: 20px,
+    top: 172px,
+    contents: "หน้าร้าน",
+    font-size: 44
+  }
+
+  hint = text : ui.small {
+    left: 20px,
+    top: 237px,
+    contents: "เลือกงานที่ต้องการทำ",
+    font-size: 18
+  }
+
+  startSale = frame {
+    left: 20px,
+    top: 344px,
+    width: 350px,
+    height: 116px,
+    fill: t.palette.ink,
+    corner-radius: 24px,
+    children: [badge, heading, subtitle, next],
+
+    badge = frame {
+      left: 16px,
+      top: 34px,
+      width: 48px,
+      height: 48px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: t.palette.lime,
+      corner-radius: 14px,
+      children: glyph,
+
+      glyph = asset {
+        width: 24px,
+        height: 24px,
+        fill: t.palette.ink,
+        contents: cartSvg
+      }
+    }
+
+    heading = text : ui.body {
+      left: 79px,
+      top: 28px,
+      contents: "เริ่มขาย",
+      font-size: 25,
+      font-style: "Bold",
+      fill[0].color: t.palette.paper
+    }
+
+    subtitle = text : ui.small {
+      left: 79px,
+      top: 63px,
+      contents: "สแกนสินค้าและรับชำระเงิน",
+      fill[0].color: t.palette.paper
+    }
+
+    next = text : ui.body {
+      top: 40px,
+      right: 17px,
+      contents: "›",
+      font-size: 27,
+      fill[0].color: t.palette.paper
+    }
+  }
+
+  openStock = frame {
+    left: 20px,
+    top: 476px,
+    width: 350px,
+    height: 106px,
+    fill: t.palette.paper,
+    border: t.palette.rule,
+    corner-radius: 24px,
+    children: [badge, heading, subtitle, next],
+
+    badge = frame {
+      left: 16px,
+      top: 29px,
+      width: 48px,
+      height: 48px,
+      layout: {stack: {justify-content: .center, align-items: .center}},
+      fill: t.palette.subtle,
+      corner-radius: 14px,
+      children: glyph,
+
+      glyph = asset {
+        width: 24px,
+        height: 24px,
+        fill: t.palette.ink,
+        contents: boxesSvg
+      }
+    }
+
+    heading = text : ui.body {
+      left: 79px,
+      top: 23px,
+      contents: "จัดการสต็อก",
+      font-size: 22,
+      font-style: "Bold"
+    }
+
+    subtitle = text : ui.small {
+      left: 79px,
+      top: 56px,
+      contents: "ดูและปรับจำนวนคงเหลือ"
+    }
+
+    next = text : ui.body {
+      top: 35px,
+      right: 17px,
+      contents: "›",
+      font-size: 27
+    }
+  }
+}

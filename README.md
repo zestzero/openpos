@@ -8,13 +8,13 @@ A salesperson can complete a sale end-to-end — scan items, take payment, print
 
 ## For AI agents
 
-Start with **[docs/agents/start-coding.md](docs/agents/start-coding.md)** (boot, mise tasks, change recipes, landmines). Conventions live in [AGENTS.md](AGENTS.md); domain language in [CONTEXT.md](CONTEXT.md).
+Start with **[AGENTS.md](AGENTS.md)** to find the files, rules and checks for your change.
 
 ## Stack
 
 | Layer | Technology |
 |-------|-----------|
-| **Backend** | Go 1.22+, chi router, sqlc, pgx, PostgreSQL |
+| **Backend** | [Go 1.26.2](go.mod) or later, chi router, sqlc, pgx, PostgreSQL |
 | **Frontend** | Vite, React 19, TanStack Query, TanStack Router, Tailwind CSS v4 |
 | **Offline** | Dexie.js (IndexedDB), service worker |
 | **Infrastructure** | Docker, golang-migrate |
@@ -36,7 +36,7 @@ Choose **ONE** of these setups:
 ### Option B: Local PostgreSQL + Go
 
 **Requirements:**
-- Go 1.22+
+- Go 1.26.2 or later (see [go.mod](go.mod))
 - PostgreSQL 15+ (via Homebrew, apt, or installer)
 - Node.js 20+ (for frontend development)
 - sqlc 1.31.1+ (for regenerating `db/sqlc/` after SQL query changes)
@@ -133,7 +133,7 @@ openpos/
 │   ├── migrations/       # SQL migration files (golang-migrate)
 │   ├── queries/          # SQL query files (sqlc)
 │   └── sqlc/             # Generated Go code
-├── frontend/             # Vite + React SPA (coming soon)
+├── frontend/             # Vite + React app for POS and ERP
 ├── docker-compose.yml    # PostgreSQL + Go app
 ├── Dockerfile            # Multi-stage build
 ├── sqlc.yaml             # sqlc configuration
