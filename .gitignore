@@ -18,3 +18,4 @@ uploads/
 # Brainstorm Visual Companion
 .superpowers/
 
+.claude/settings.local.json

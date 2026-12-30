@@ -1,7 +1,9 @@
+@AGENTS.md
+
 <!-- code-review-graph MCP tools -->
 ## Start coding
 
-Start with **[AGENTS.md](AGENTS.md)**. Use the [agent index](docs/agents/README.md) for additional references.
+Use the [agent index](docs/agents/README.md) for additional references beyond AGENTS.md.
 
 ## Agent skills
 
