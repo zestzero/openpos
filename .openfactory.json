@@ -1,0 +1,8 @@
+{
+  "answers": {
+    "upkeep": {
+      "skip": "No scheduled job in this repo starts an agent; upkeep runs when someone asks or CI fails.",
+      "on": "2026-12-30"
+    }
+  }
+}

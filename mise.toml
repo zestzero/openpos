@@ -36,3 +36,7 @@ run = "go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 && \"$(go env GOPATH
 [tasks.test]
 description = "Run backend and frontend tests"
 run = "go test ./... && pnpm --dir frontend test -- --run"
+
+[tasks.check]
+description = "Format, vet, and test backend and frontend (OpenFactory check)"
+run = "bash scripts/check.sh"
