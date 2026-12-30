@@ -8,6 +8,7 @@ import "design/blocks/dashboard.elyx" as panels
 file {}
 
 export dashboard = frame {
+  meta: {code: "frontend/src/erp/dashboard/ErpDashboardPage.tsx#ErpDashboardPage"},
   left: 0px,
   top: 0px,
   width: 1536px,

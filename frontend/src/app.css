@@ -52,6 +52,19 @@
   --radius-panel: 1.5rem;
   --radius-pill: 9999px;
 
+  /* ERP Elyx tokens (design/tokens/erp.elyx) */
+  --color-erp-background: rgb(242 244 238);
+  --color-erp-ink: rgb(22 26 18);
+  --color-erp-surface: rgb(253 254 251);
+  --color-erp-muted: rgb(83 87 75);
+  --color-erp-line: rgb(214 217 208);
+  --color-erp-divider: rgb(229 232 222);
+  --color-erp-lime: rgb(207 242 119);
+  --color-erp-subtle: rgb(247 248 243);
+  --spacing-erp-gutter: 2.5rem;
+  --spacing-erp-panel: 1.5rem;
+  --width-erp-sidebar: 232px;
+
   --shadow-card: 0 1px 2px oklch(0.22 0.02 125 / 0.05);
   --shadow-button: 0 1px 1px oklch(0.22 0.02 125 / 0.06);
   --shadow-dialog: 0 16px 40px oklch(0.22 0.02 125 / 0.1);
